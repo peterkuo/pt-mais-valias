@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,85 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) PT region-locked UI supports pt and en with strict primary fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'pt']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' missing ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['pt-PT', 'en-US']), 'pt');
+  assert.equal(detectLanguage(['pt-BR', 'es-419']), 'pt');
+  assert.equal(detectLanguage(['pl-PL', 'pt-PT']), 'en');
+  assert.equal(detectLanguage(['zh-Hant-TW']), 'en');
+  assert.equal(detectLanguage([], 'pt-PT'), 'pt');
+  assert.match(read('index.html'), /data-region="PT"/);
+});
+
+test('LAW_META, reviewDue trigger, and PT Mais-Valias calculation accuracy', () => {
+  assert.equal(calc.LAW_META.region, 'PT');
+  for (const k of ['region', 'taxYear', 'effectiveFrom', 'reviewDue', 'authority', 'officialUrl']) {
+    assert.ok(String(calc.LAW_META[k]).trim(), 'missing LAW_META.' + k);
+  }
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-28T00:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T00:00:00Z')), true);
+
+  // > 24 months boundary check via Date.UTC()
+  const exact24 = calc.computeHoldingPeriod('2024-05-15', '2026-05-15');
+  assert.equal(exact24.over24Months, false);
+  const over24 = calc.computeHoldingPeriod('2024-05-15', '2026-05-16');
+  assert.equal(over24.over24Months, true);
+
+  // 2026 Portaria n.º 457/2026/1 standard calculation (2018 -> 2026 coef = 1.20)
+  const std = calc.calculateMaisValias(calc.SAMPLE_STANDARD);
+  assert.equal(std.coefficient, 1.20);
+  assert.equal(std.updatedBuyCents, 216_000_00); // 180,000 * 1.20
+  assert.equal(std.totalExpensesCents, 31_200_00); // 7200 + 15500 + 8500
+  assert.equal(std.grossGainCents, 62_800_00); // 310,000 - 216,000 - 31,200
+  assert.equal(std.taxableGainCents, 31_400_00); // 50% rule
+  assert.ok(std.estimatedIrsCents > 0);
+
+  // 2025 Portaria n.º 382/2025/1 check (2018 -> 2025 coef = 1.17)
+  const sale2025 = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, sellDate: '2025-11-20' });
+  assert.equal(sale2025.coefficient, 1.17);
+  assert.equal(sale2025.portaria, 'Portaria n.º 382/2025/1');
+
+  // HPP proportional reinvestment + zero-cent conservation
+  const hppPartial = calc.calculateMaisValias({
+    buyDate: '2019-01-10',
+    sellDate: '2026-06-15',
+    buyPriceCents: 200_000_00,
+    sellPriceCents: 350_000_00,
+    buyCostsCents: 0,
+    sellCostsCents: 0,
+    improvementCents: 0,
+    regime: 'hpp',
+    mortgageAmortizedCents: 50_000_00,
+    reinvestedCents: 150_000_00,
+    hpp12MonthsMet: true,
+    otherIncomeCents: 0
+  });
+  assert.equal(hppPartial.amountToReinvestCents, 300_000_00);
+  assert.equal(hppPartial.exemptGainCents + hppPartial.remainingGainCents, hppPartial.grossGainCents);
+  assert.equal(hppPartial.reinvestRatioPct, 50);
+
+  // Pre-1989 exclusion (DL 442-A/88)
+  const pre89 = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, buyDate: '1988-06-01', pre1989Exempt: true });
+  assert.equal(pre89.status, 'pre1989Exempt');
+  assert.equal(pre89.taxableGainCents, 0);
+
+  // Holding <= 24m keeps coef 1.00
+  const shortHold = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, buyDate: '2025-01-10', sellDate: '2026-06-20' });
+  assert.equal(shortHold.coefficient, 1.0);
+  assert.equal(shortHold.updatedBuyCents, 180_000_00);
+
+  // Switching back from HPP to standard ignores hidden mortgageAmortizedCents
+  const stdWithStaleMortgage = calc.calculateMaisValias({
+    ...calc.SAMPLE_STANDARD,
+    regime: 'standard',
+    mortgageAmortizedCents: 95_000_00
+  });
+  assert.equal(stdWithStaleMortgage.netProceedsAfterTaxCents, std.netProceedsAfterTaxCents);
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +176,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +267,11 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names cover all 18 languages', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.deepEqual(Object.keys(names).sort(),
+    'en zh-TW zh-CN ja ko es pt fr de it ru tr ar hi bn id vi th'.split(' ').sort());
+  validateDirectoryNames(names, 'pt-mais-valias');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
