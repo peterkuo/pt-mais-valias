@@ -31,3 +31,11 @@
 - `id`: Hitung pajak capital gain properti Portugal secara luring: koefisien inflasi, biaya pengurang, aturan 50%, dan reinvestasi HPP.
 - `vi`: Tính thuế lãi bán nhà tại Bồ Đào Nha ngoại tuyến: hệ số trượt giá, chi phí khấu trừ, quy tắc 50% và tái đầu tư HPP.
 - `th`: คำนวณภาษีกำไรจากการขายอสังหาฯ ในโปรตุเกสแบบออฟไลน์ ทั้งค่าสัมประสิทธิ์ ค่าใช้จ่าย เกณฑ์ 50% และสิทธิ์ HPP.
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T01:14:25.412Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/pt-mais-valias（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/pt-mais-valias/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs pt-mais-valias --sync --queue` 投遞至 `webApps` 待合批收錄。
