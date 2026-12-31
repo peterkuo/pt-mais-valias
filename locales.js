@@ -113,7 +113,8 @@ const messages = {
     "checking": "A procurar…",
     "latest": "Já está na versão mais recente.",
     "updated": "Atualização guardada. Será aplicada na próxima abertura.",
-    "updateFailed": "Falha na atualização. Tente novamente online."
+    "updateFailed": "Falha na atualização. Tente novamente online.",
+    "shareApp": "Compartilhar este app"
   },
   "en": {
     "name": "English",
@@ -225,7 +226,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   }
 };
 
