@@ -11,6 +11,8 @@ const toastText = el('toastText');
 const undoBtn = el('undoBtn');
 
 let state = loadState();
+let rawBuyDate = state.buyDate;
+let rawSellDate = state.sellDate;
 let activeTab = 'property';
 let undoSnapshot = null;
 let toastTimer = 0;
@@ -62,12 +64,8 @@ function saveState() {
   } catch {}
 }
 
-function encodeShareHash() {
-  const payload = encodeURIComponent(JSON.stringify(state));
-  return '#s=' + payload;
-}
-
 function formatEur(cents, lang = currentLang(), signed = false) {
+  if (cents === null || cents === undefined || !Number.isFinite(cents)) return '—';
   const absEur = Math.abs(cents) / 100;
   const formatted = absEur.toLocaleString(lang === 'pt' ? 'pt-PT' : 'en-IE', {
     minimumFractionDigits: 2,
@@ -84,6 +82,8 @@ function centsToInputStr(cents) {
 }
 
 function fillInputsFromState() {
+  rawBuyDate = state.buyDate;
+  rawSellDate = state.sellDate;
   el('buyPriceInput').value = centsToInputStr(state.buyPriceCents);
   el('buyDateInput').value = state.buyDate;
   el('sellPriceInput').value = centsToInputStr(state.sellPriceCents);
@@ -118,22 +118,64 @@ function setActiveTab(tabName) {
     el(tabId).setAttribute('aria-selected', String(active));
     el(panelId).classList.toggle('is-active', active);
   }
+  if (typeof window.scrollTo === 'function' && window.innerWidth < 900) {
+    window.scrollTo(0, 0);
+  }
+}
+
+function setDateInlineError(inputId, msg) {
+  const input = el(inputId);
+  const errId = inputId + 'Error';
+  if (!input) return;
+  const prev = el(errId);
+  if (!msg) {
+    if (prev) prev.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+    return;
+  }
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-errormessage', errId);
+  if (prev) {
+    prev.textContent = msg;
+  } else {
+    const note = document.createElement('small');
+    note.id = errId;
+    note.className = 'field-error';
+    note.setAttribute('role', 'alert');
+    note.textContent = msg;
+    input.insertAdjacentElement('afterend', note);
+  }
+}
+
+function currentEvalResult() {
+  return calculateMaisValias({ ...state, buyDate: rawBuyDate, sellDate: rawSellDate });
 }
 
 function render() {
   const code = currentLang();
   const t = messages[code];
-  const res = calculateMaisValias(state);
+  const res = currentEvalResult();
+  const isValid = res.valid !== false && res.actionsAllowed !== false;
 
   // Check LAW_META.reviewDue (R130/R196)
   el('lawOutdatedBanner').hidden = !isLawReviewDue(new Date(), LAW_META);
 
-  // Holding & coefficient pill
+  // Holding & coefficient pill + inline field error (PT-MAIS-VALIAS-P1-001)
   const holdingPill = el('holdingPill');
   holdingPill.classList.remove('is-warn', 'is-error');
-  if (!res.holding.chronological) {
+  setDateInlineError('buyDateInput', '');
+  setDateInlineError('sellDateInput', '');
+
+  if (res.status === 'invalidDates') {
     holdingPill.classList.add('is-error');
     holdingPill.textContent = t.holdingInvalid;
+    const targetId = res.errorField === 'buyDate' ? 'buyDateInput' : 'sellDateInput';
+    setDateInlineError(targetId, t.holdingInvalid);
+  } else if (res.status === 'outOfWindow') {
+    holdingPill.classList.add('is-error');
+    holdingPill.textContent = t.holdingOutOfWindow;
+    setDateInlineError('sellDateInput', t.holdingOutOfWindow);
   } else {
     const dur = fmtTemplate(t.holdingYearsMos, { y: res.holding.yearsPart, m: res.holding.monthsPart });
     const coefTxt = res.coefficient.toFixed(2);
@@ -151,9 +193,9 @@ function render() {
   el('regimeStdBtn').setAttribute('aria-pressed', String(!isHpp));
   el('regimeHppBtn').setAttribute('aria-pressed', String(isHpp));
   el('hppBox').hidden = !isHpp;
-  el('hppTargetNote').textContent = fmtTemplate(t.hppTargetNote, {
-    target: formatEur(res.amountToReinvestCents, code)
-  });
+  el('hppTargetNote').textContent = isValid
+    ? fmtTemplate(t.hppTargetNote, { target: formatEur(res.amountToReinvestCents, code) })
+    : '—';
   el('pre1989Box').hidden = !res.isPre1989Date;
 
   // Status badge
@@ -161,7 +203,7 @@ function render() {
   pill.classList.remove('is-exempt', 'is-warn');
   if (res.status === 'hppFullExempt' || res.status === 'pre1989Exempt' || res.status === 'capitalLoss' || res.status === 'breakEven') {
     pill.classList.add('is-exempt');
-  } else if (res.status === 'hppIneligible' || res.status === 'invalidDates' || res.status === 'hppNoReinvest') {
+  } else if (res.status === 'hppIneligible' || res.status === 'invalidDates' || res.status === 'outOfWindow' || res.status === 'hppNoReinvest') {
     pill.classList.add('is-warn');
   }
   const statusMap = {
@@ -173,9 +215,35 @@ function render() {
     pre1989Exempt: t.statusPre1989Exempt,
     capitalLoss: t.statusCapitalLoss,
     breakEven: t.statusBreakEven,
-    invalidDates: t.statusInvalidDates
+    invalidDates: t.statusInvalidDates,
+    outOfWindow: t.statusOutOfWindow
   };
   pill.textContent = statusMap[res.status] || t.statusTaxable50;
+
+  // Retract derived values & dependent actions whenever engine refuses calculation (PT-MAIS-VALIAS-P1-001)
+  el('resultCard').classList.toggle('is-retracted', !isValid);
+  el('share').disabled = !isValid;
+  el('printBtn').disabled = !isValid;
+  el('csvBtn').disabled = !isValid;
+
+  if (!isValid) {
+    el('heroTaxableVal').textContent = '—';
+    el('heroIrsVal').textContent = '—';
+    el('miniTaxableVal').textContent = '—';
+    el('miniIrsVal').textContent = '—';
+    el('rowSaleVal').textContent = '—';
+    el('rowUpdatedBuyLabel').textContent = fmtTemplate(t.rowUpdatedBuy, { coef: '—' });
+    el('rowUpdatedBuyVal').textContent = '—';
+    el('rowExpensesVal').textContent = '—';
+    el('rowGrossGainVal').textContent = '—';
+    el('hppExemptRow').hidden = true;
+    el('rowTaxableVal').textContent = '—';
+    el('rowEstIrsLabel').textContent = fmtTemplate(t.rowEstIrs, { year: '—', rate: '—' });
+    el('rowEstIrsVal').textContent = '—';
+    el('rowNetKeepVal').textContent = '—';
+    el('printHeaderMeta').textContent = '';
+    return;
+  }
 
   // Hero & mini bar
   const taxableTxt = formatEur(res.taxableGainCents, code);
@@ -281,21 +349,27 @@ for (const [id, key] of moneyInputs) {
   });
 }
 
-el('buyDateInput').addEventListener('change', e => {
-  if (parseIsoDateUtc(e.target.value)) {
-    state.buyDate = e.target.value;
-    saveState();
+for (const type of ['input', 'change']) {
+  el('buyDateInput').addEventListener(type, e => {
+    rawBuyDate = e.target.value;
+    if (currentEvalResult().valid) {
+      state.buyDate = rawBuyDate;
+      state.sellDate = rawSellDate;
+      saveState();
+    }
     render();
-  }
-});
+  });
 
-el('sellDateInput').addEventListener('change', e => {
-  if (parseIsoDateUtc(e.target.value)) {
-    state.sellDate = e.target.value;
-    saveState();
+  el('sellDateInput').addEventListener(type, e => {
+    rawSellDate = e.target.value;
+    if (currentEvalResult().valid) {
+      state.buyDate = rawBuyDate;
+      state.sellDate = rawSellDate;
+      saveState();
+    }
     render();
-  }
-});
+  });
+}
 
 el('regimeStdBtn').onclick = () => {
   state.regime = 'standard';
@@ -358,13 +432,14 @@ if (undoBtn) {
   };
 }
 
-// Share Summary + privacy #fragment URL (R053)
+// Share Summary (privacy-safe: never encodes private financial figures into URLs)
 el('share').onclick = async () => {
   const code = currentLang();
   const t = messages[code];
-  const res = calculateMaisValias(state);
+  const res = currentEvalResult();
+  if (!res.valid) return;
   const url = /^https?:$/.test(location.protocol)
-    ? location.origin + location.pathname + encodeShareHash()
+    ? location.origin + location.pathname
     : '';
   const line = `${t.appTitle}: ${formatEur(res.grossGainCents, code)} → 50% ${formatEur(res.taxableGainCents, code)} (${t.miniIrs}: ${formatEur(res.estimatedIrsCents, code)})`;
   const summary = url ? `${line}\n${url}` : line;
@@ -402,6 +477,7 @@ el('share').onclick = async () => {
 
 // Print A4
 el('printBtn').onclick = () => {
+  if (!currentEvalResult().valid) return;
   if (typeof window.print === 'function') window.print();
 };
 
@@ -416,7 +492,8 @@ function escapeCsvCell(val) {
 el('csvBtn').onclick = () => {
   const code = currentLang();
   const t = messages[code];
-  const res = calculateMaisValias(state);
+  const res = currentEvalResult();
+  if (!res.valid) return;
   const rows = [
     ['Item', 'Value'],
     [t.buyDateLabel, state.buyDate],
@@ -449,3 +526,35 @@ el('csvBtn').onclick = () => {
 fillInputsFromState();
 setActiveTab('property');
 translate();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try {
+      await navigator.clipboard.writeText(u);
+      showToast(messages[currentLang()].shareCopied);
+    } catch {
+      try {
+        const area = document.createElement('textarea');
+        area.value = u;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        showToast(ok ? messages[currentLang()].shareCopied : messages[currentLang()].shareFailed);
+      } catch {
+        showToast(messages[currentLang()].shareFailed);
+      }
+    }
+  });
+})();

@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -32,7 +34,7 @@
           <strong id="appTitle" data-text="appTitle">PT Property Mais-Valias</strong>
           <span class="region-badge" data-text="regionBadge">Portugal · CIRS</span>
         </div>
-        <small class="ver-wrap" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+        <small class="ver-wrap" dir="ltr"><span id="version">v003</span> · Beta by TaiOne</small>
       </div>
       <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
     </header>
@@ -288,6 +290,7 @@
     <!-- /web:install -->
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>

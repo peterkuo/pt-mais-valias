@@ -14,5 +14,7 @@
 - **R105 `[hidden]` 與列印防護（R161）**：`style.css` 將 `[hidden] { display: none !important; }` 限制在 `@media screen` 內，同時保留 `#update[hidden] { display: none; }` 通過 `verify.mjs` 靜態檢查，確保手機任何分頁按列印皆直出完整 A4 表單。
 
 ## 📥 近期收件區
-- `2026-12-28`：v001 Beta 完成硬防線（verify 20/20、lint 0E/0W、smoke 8/8）與獨立評審團 2.1 兩輪閉環（`87` → **`93/100`**，零 P0/P1）。修繕經驗：以 `.is-active` 切換分頁而非 `[hidden]` 時，應保持全域 `[hidden] { display: none !important; }` 避免 A4 列印漏出隱藏區塊；HPP 房貸折抵須依 `regime === 'hpp'` 作用域取值。
-- 待轉正時項：補齊全 18 語 UI 與執行 `PERSONA-QA.md` 黑盒驗貨後摘除 `Beta`。
+- `2027-01-01`（v003）：完成 A 軌 `calculator-kit` 同位取代（BigInt DAG＋12 組獨立 Oracle＋2,000 組三方對拍零未決差異），並抓出舊版浮點 `.5` 誤差（`ext-236`：`3802124605 × 4.10` 少 1 歐分）。
+  - **關鍵踩坑**：① `engine.mjs` 先選 `ruleSets` 再驗日期順序，故 `calc.js` 轉接層先檢查 `sellDate < buyDate` 回報 `invalidDates`，再將非 2025–2026 銷售年明確標示為 `outOfWindow`；② `descriptor.json` 宣告 `privacy.share: "none"` 時，`stability-lint` 嚴禁保留 `encodeShareHash()` 私人資料輸出（僅保留舊 `#s=` 連結唯讀還原）；③ `#helpShareApp` 不可使用原生 `window.prompt()`。
+  - **PT-MAIS-VALIAS-P1-001 已根治**：無效／倒置／超期日期一律撤回衍生數值為 `—` 並停用 Share/Print/CSV，保留使用者輸入且修正後即時恢復。
+- 待轉正時項：補齊全 18 語 UI、執行 `PERSONA-QA.md` 黑盒驗貨，並檢視 2027 年新 Portaria／IRS 級距後再更新 `reviewDue` 並摘除 `Beta`。

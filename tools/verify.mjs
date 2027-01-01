@@ -99,6 +99,41 @@ test('LAW_META, reviewDue trigger, and PT Mais-Valias calculation accuracy', () 
     mortgageAmortizedCents: 95_000_00
   });
   assert.equal(stdWithStaleMortgage.netProceedsAfterTaxCents, std.netProceedsAfterTaxCents);
+
+  // PT-MAIS-VALIAS-P1-001: reversed, empty, malformed, and out-of-window dates retract derived outputs
+  const reversed = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, buyDate: '2018-05-15', sellDate: '2012-01-01' });
+  assert.equal(reversed.valid, false);
+  assert.equal(reversed.actionsAllowed, false);
+  assert.equal(reversed.status, 'invalidDates');
+  assert.equal(reversed.grossGainCents, null);
+  assert.equal(reversed.taxableGainCents, null);
+  assert.equal(reversed.estimatedIrsCents, null);
+  assert.equal(reversed.netProceedsAfterTaxCents, null);
+
+  const emptySell = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, sellDate: '' });
+  assert.equal(emptySell.valid, false);
+  assert.equal(emptySell.status, 'invalidDates');
+  assert.equal(emptySell.netProceedsAfterTaxCents, null);
+
+  const badCal = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, sellDate: '2026-02-30' });
+  assert.equal(badCal.valid, false);
+  assert.equal(badCal.status, 'invalidDates');
+
+  const outOfWin = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, buyDate: '2020-01-01', sellDate: '2027-06-15' });
+  assert.equal(outOfWin.valid, false);
+  assert.equal(outOfWin.actionsAllowed, false);
+  assert.equal(outOfWin.status, 'outOfWindow');
+  assert.equal(outOfWin.netProceedsAfterTaxCents, null);
+
+  // Solidarity surcharge (CIRS Art. 68-A: 2.5% above €80k, 5% above €250k)
+  const hiIrs = calc.calcProgressiveIrsCents(300_000_00, 2026);
+  assert.equal(hiIrs.taxCents, 139_191_36);
+  assert.equal(hiIrs.marginalRatePct, 48);
+
+  // Same-day buy and sell is valid with 1.00x coefficient
+  const sameDay = calc.calculateMaisValias({ ...calc.SAMPLE_STANDARD, buyDate: '2026-06-15', sellDate: '2026-06-15' });
+  assert.equal(sameDay.valid, true);
+  assert.equal(sameDay.coefficient, 1.0);
 });
 
 test('one portable file with same version and full license', () => {

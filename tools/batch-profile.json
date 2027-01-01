@@ -1,0 +1,59 @@
+{
+  "version": "2.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "PT-MV-AMOUNT-001: Non-negative EUR cents up to €10B with PT dot grouping & comma decimal",
+      "regional": true
+    },
+    "sellDateChronology": {
+      "kind": "field",
+      "basis": "PT-MAIS-VALIAS-P1-001: Reversed, empty, invalid or out-of-window sell date retracts netProceedsAfterTaxCents",
+      "regional": true
+    },
+    "sellPriceField": {
+      "kind": "field",
+      "basis": "PT-MV-FIELD-PRICE-001: Invalid or negative sale price retracts taxableGainCents",
+      "regional": true
+    },
+    "holding24MonthsBoundary": {
+      "kind": "boundary",
+      "basis": "PT-MV-24M-BOUNDARY: CIRS Art. 50 monetary coefficient applies only when held strictly > 24 months",
+      "regional": true
+    },
+    "pre1989Boundary": {
+      "kind": "boundary",
+      "basis": "PT-MV-PRE1989-BOUNDARY: DL 442-A/88 exclusion strictly before 1989-01-01",
+      "regional": true
+    },
+    "portariaYearSwitchBoundary": {
+      "kind": "boundary",
+      "basis": "PT-MV-PORTARIA-SWITCH: Portaria 382/2025/1 (1.17) vs Portaria 457/2026/1 (1.20) for 2018 acquisition",
+      "regional": true
+    },
+    "solidarity80kBoundary": {
+      "kind": "boundary",
+      "basis": "PT-MV-SOLIDARITY-80K: CIRS Art. 68-A 2.5% solidarity surcharge kicks in above €80,000",
+      "regional": true
+    }
+  }
+}

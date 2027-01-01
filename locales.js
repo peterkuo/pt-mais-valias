@@ -33,7 +33,8 @@ const messages = {
     "holdingYearsMos": "{y}a {m}m",
     "holdingOver24": "> 24 meses · Coef. {coef}× ({portaria})",
     "holdingUnder24": "≤ 24 meses · Sem correção (1,00×)",
-    "holdingInvalid": "A data de venda tem de ser posterior à de aquisição.",
+    "holdingInvalid": "A data de venda tem de ser igual ou posterior à de aquisição.",
+    "holdingOutOfWindow": "Este simulador abrange vendas em 2025–2026 (Portaria 382/2025/1 e 457/2026/1). Valores para outros anos não são calculados.",
     "secExpenses": "2. Despesas e Encargos (Art. 51.º CIRS)",
     "buyCostsLabel": "Custos na Compra (IMT, Selo, escritura)",
     "sellCostsLabel": "Custos na Venda (comissão imobiliária, CE)",
@@ -60,6 +61,7 @@ const messages = {
     "statusCapitalLoss": "Menos-valia (0 € imposto)",
     "statusBreakEven": "Sem mais-valia (0 €)",
     "statusInvalidDates": "Verifique as datas",
+    "statusOutOfWindow": "Ano fora de 2025–2026",
     "heroLabelTaxable": "Mais-Valia Tributável (50%)",
     "heroLabelEstIrs": "IRS Estimado (Englob.)",
     "miniTaxable": "Tributável (50%)",
@@ -113,7 +115,8 @@ const messages = {
     "checking": "A procurar…",
     "latest": "Já está na versão mais recente.",
     "updated": "Atualização guardada. Será aplicada na próxima abertura.",
-    "updateFailed": "Falha na atualização. Tente novamente online."
+    "updateFailed": "Falha na atualização. Tente novamente online.",
+    "shareApp": "Compartilhar este app"
   },
   "en": {
     "name": "English",
@@ -146,6 +149,7 @@ const messages = {
     "holdingOver24": "> 24 months · Coef. {coef}× ({portaria})",
     "holdingUnder24": "≤ 24 months · No inflation coef. (1.00×)",
     "holdingInvalid": "Sale date must be on or after purchase date.",
+    "holdingOutOfWindow": "This simulator covers 2025–2026 sales (Portaria 382/2025/1 & 457/2026/1). Calculations for other years are withheld.",
     "secExpenses": "2. Deductible Expenses (CIRS Art. 51)",
     "buyCostsLabel": "Purchase Costs (IMT, Stamp Duty, notary)",
     "sellCostsLabel": "Sale Costs (agency fee, Energy Cert.)",
@@ -172,6 +176,7 @@ const messages = {
     "statusCapitalLoss": "Capital Loss (€0 Tax)",
     "statusBreakEven": "No Gain (€0)",
     "statusInvalidDates": "Check Dates",
+    "statusOutOfWindow": "Year outside 2025–2026",
     "heroLabelTaxable": "Taxable Gain (50% Rule)",
     "heroLabelEstIrs": "Estimated IRS Impact",
     "miniTaxable": "Taxable (50%)",
@@ -225,7 +230,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   }
 };
 

@@ -39,3 +39,19 @@
 - **正式網址**：https://peterkuo.github.io/pt-mais-valias/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs pt-mais-valias --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v003 A 軌 `calculator-kit` 同位取代與 `PT-MAIS-VALIAS-P1-001` 根治（2027-01-01）
+
+- **架構換代**：完成 `calculator-kit` 12 步 SOP 同位取代，新增 `calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/`（含 `descriptor.json`、`calculator-kit.lock.json`、`runtime/`、`calc-kit.css`）、`tools/oracles/index.json`（12 組獨立 Oracle）、`tools/batch-profile.json`、`tools/batch-probes.mjs`。`calc.js` 改為 `CalculatorKit` 單一權威薄轉接層（零重複費率表），並同步更新 `index.html`、`sw.js`、`offline.html`。
+- **整合 `origin/main` v002**：保留 `origin/main`（`5079818`／`c01457e`）的 `history/v001.html`、`history/index.json` 與 `?` 彈窗內 `#helpShareApp` 按鈕，並移除違反 `stability-lint` 的原生 `window.prompt()`（改為複製剪貼簿＋Toast 回退）與 `encodeShareHash()` 私人財務欄位 URL 輸出（保留舊 `#s=` 連結唯讀還原）。
+- **Parity Matrix 摘要**：
+  - `preserved`：PT/EN 雙語與 `data-region="PT"`、Portaria 382/2025/1 與 457/2026/1 完整係數表、24 個月界線、DL 442-A/88 1989 前排除、HPP 12 個月與等比例重購零尾差守恆、50% 稅基與 CIRS Art. 68.º / 68.º-A 附加稅、非 HPP 忽略隱藏房貸、範例＋Undo、A4 列印、UTF-8 BOM CSV 防注入、`pt-mais-valias.state.v1` 與舊 `#s=` 讀取相容。
+  - `corrected`：① **PT-MAIS-VALIAS-P1-001**（售日早於買日／空白／非法日期／非 2025–2026 年度）：改由引擎層直接撤回全部衍生金額（顯示 `—`、欄位標記 `aria-invalid` 與行內警示、停用 Share／Print／CSV，保留原輸入），取代原 v002 本機候選的 DOM 攔截補丁；② **`ext-236` 浮點尾差**：`3802124605 × 4.10` 舊版 IEEE-754 誤落至 `15588710880`，新 BigInt DAG 精確進位為 `15588710881`。
+  - `improved`：手機切分頁自動捲回頁頂（`scrollY: 0`）；手機 Toast 改貼底避免遮擋 `#mobileMiniBar`。
+- **驗收紀錄**：
+  - `check-law-spec.mjs pt-mais-valias --require-r0-verified`：Pass（`R0-VERIFIED`）
+  - 三方對拍（舊版 `HEAD:calc.js` × 新版 × 獨立 BigInt Oracle）：**2,000 / 2,000 通過**（4,000/4,000 不變量、0 退步、0 未決、1 筆舊浮點尾差修正 `ext-236`）＋ 12/12 突變攔截 ＋ 狀態遷移與回退演練 Pass
+  - `node --test tools/verify.mjs`：**20/20 Pass**
+  - `verify-calc-app.mjs pt-mais-valias --require-law-spec --smoke`：**ok: true**（12 Oracles、7 R230 probes、`stability-lint --strict` 0 error / 0 warn / 1 info、`stability-smoke` 8/8 gates）
+  - 雙端截圖自評（評審團 2.1）：**`94 / 100`（0 P0/P1）**；桌機 `1280×800` `shRatio: 1.03`（2027-01-01 依法顯示年度覆核橫幅）、手機 `390×844` `shRatio: 1.26` / 結果頁 `1.20`、`scrollY: 0`、`<header>` `44–45px`、零水平溢出。
+- **發布版本**：`v003`（`reviewDue` 維持 `2027-01-01`，未因換代順延）。

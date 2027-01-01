@@ -1,0 +1,688 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "pt-mais-valias",
+  "cases": [
+    {
+      "id": "PT-MV-LAW1-NONHPP-C100",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "LAW-SPEC#S1",
+        "CIRS-Art-43-n2"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "200000",
+        "sellPriceCents": "300000",
+        "buyCostsCents": "20000",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "coefficientX100": "100",
+        "grossGainCents": "8000000",
+        "taxableGainCents": "4000000",
+        "estimatedIrsCents": "958805",
+        "marginalRateBps": "3460",
+        "status": "taxable50"
+      },
+      "derivation": [
+        "Held 17m (<= 24m) -> coefficient = 1.00",
+        "Gross gain = 300,000 - 200,000 - 20,000 = 80,000.00 EUR",
+        "50% inclusion (CIRS Art. 43 n.2) = 40,000.00 EUR",
+        "2026 IRS on 40,000.00 EUR = 9,588.05 EUR (marginal bracket 34.6%)"
+      ]
+    },
+    {
+      "id": "PT-MV-LAW2-2022-C108",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "LAW-SPEC#S1",
+        "LAW-SPEC#S2",
+        "Portaria-457-2026-1"
+      ],
+      "input": {
+        "buyDate": "2022-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "200000",
+        "sellPriceCents": "350000",
+        "buyCostsCents": "10000",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "coefficientX100": "108",
+        "updatedBuyCents": "21600000",
+        "grossGainCents": "12400000",
+        "taxableGainCents": "6200000",
+        "estimatedIrsCents": "1903891",
+        "status": "taxable50"
+      },
+      "derivation": [
+        "Held > 24m (2022 -> 2026) -> Portaria 457/2026/1 coef = 1.08",
+        "Updated buy = 200,000 * 1.08 = 216,000.00 EUR",
+        "Gross gain = 350,000 - 216,000 - 10,000 = 124,000.00 EUR; 50% taxable = 62,000.00 EUR",
+        "2026 IRS on 62,000.00 EUR = 19,038.91 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-LAW3-HPP-FULL",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "LAW-SPEC#S1",
+        "CIRS-Art-10-n5"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "250000",
+        "sellPriceCents": "400000",
+        "buyCostsCents": "0",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "hpp",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "400000",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "grossGainCents": "15000000",
+        "exemptGainCents": "15000000",
+        "remainingGainCents": "0",
+        "taxableGainCents": "0",
+        "estimatedIrsCents": "0",
+        "reinvestRatioTenths": "1000",
+        "status": "hppFullExempt"
+      },
+      "derivation": [
+        "HPP full reinvestment (400,000 >= 400,000) -> 100% exempt",
+        "Taxable inclusion = 0.00 EUR, IRS = 0.00 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-LAW4-HPP-50PCT",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "LAW-SPEC#S1",
+        "CIRS-Art-10-n5"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "300000",
+        "sellPriceCents": "400000",
+        "buyCostsCents": "0",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "hpp",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "200000",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "grossGainCents": "10000000",
+        "exemptGainCents": "5000000",
+        "remainingGainCents": "5000000",
+        "taxableGainCents": "2500000",
+        "estimatedIrsCents": "457393",
+        "reinvestRatioTenths": "500",
+        "status": "hppPartialExempt"
+      },
+      "derivation": [
+        "HPP 50% reinvestment (200,000 / 400,000 = 50.0%)",
+        "Exempt gain = 50,000.00 EUR; remaining = 50,000.00 EUR",
+        "50% taxable inclusion = 25,000.00 EUR; 2026 IRS = 4,573.93 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-LAW5-CAPITAL-LOSS",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "LAW-SPEC#S1"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "200000",
+        "sellPriceCents": "180000",
+        "buyCostsCents": "10000",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "grossGainCents": "-3000000",
+        "taxableGainCents": "0",
+        "estimatedIrsCents": "0",
+        "status": "capitalLoss"
+      },
+      "derivation": [
+        "Gross gain = 180,000 - 200,000 - 10,000 = -30,000.00 EUR (loss)",
+        "Taxable inclusion = 0.00 EUR, IRS = 0.00 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-STD-2026-LISBON",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-20",
+      "sourceRefs": [
+        "Portaria-457-2026-1",
+        "pt-mais-valias/tools/verify.mjs"
+      ],
+      "input": {
+        "buyDate": "2018-05-15",
+        "sellDate": "2026-06-20",
+        "buyPriceCents": "180000",
+        "sellPriceCents": "310000",
+        "buyCostsCents": "7200",
+        "sellCostsCents": "15500",
+        "improvementCents": "8500",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "28000"
+      },
+      "expected": {
+        "coefficientX100": "120",
+        "updatedBuyCents": "21600000",
+        "totalExpensesCents": "3120000",
+        "grossGainCents": "6280000",
+        "taxableGainCents": "3140000",
+        "estimatedIrsCents": "1238738",
+        "netProceedsAfterTaxCents": "28211262",
+        "status": "taxable50"
+      },
+      "derivation": [
+        "2018 -> 2026 Portaria 457/2026/1 coef = 1.20 -> updated buy 216,000.00 EUR",
+        "Expenses = 7,200 + 15,500 + 8,500 = 31,200.00 EUR",
+        "Gross = 62,800.00 EUR; 50% = 31,400.00 EUR; incremental IRS over 28,000 = 12,387.38 EUR",
+        "Net cash = 310,000 - 15,500 - 12,387.38 = 282,112.62 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-STD-2025-PORTARIA",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "pt-mv-2025",
+      "evaluationDate": "2025-11-20",
+      "sourceRefs": [
+        "Portaria-382-2025-1",
+        "pt-mais-valias/tools/verify.mjs"
+      ],
+      "input": {
+        "buyDate": "2018-05-15",
+        "sellDate": "2025-11-20",
+        "buyPriceCents": "180000",
+        "sellPriceCents": "310000",
+        "buyCostsCents": "7200",
+        "sellCostsCents": "15500",
+        "improvementCents": "8500",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "28000"
+      },
+      "expected": {
+        "coefficientX100": "117",
+        "tableYear": "2025",
+        "updatedBuyCents": "21060000",
+        "grossGainCents": "6820000",
+        "taxableGainCents": "3410000",
+        "estimatedIrsCents": "1382222",
+        "status": "taxable50"
+      },
+      "derivation": [
+        "2018 -> 2025 Portaria 382/2025/1 coef = 1.17 -> updated buy 210,600.00 EUR",
+        "Gross = 68,200.00 EUR; 50% = 34,100.00 EUR",
+        "2025 IRS delta from 28,000 to 62,100 = 13,822.22 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-HPP-2026-SAMPLE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-07-15",
+      "sourceRefs": [
+        "CIRS-Art-10-n5",
+        "DL-57-2024"
+      ],
+      "input": {
+        "buyDate": "2019-03-10",
+        "sellDate": "2026-07-15",
+        "buyPriceCents": "210000",
+        "sellPriceCents": "365000",
+        "buyCostsCents": "8400",
+        "sellCostsCents": "18250",
+        "improvementCents": "6000",
+        "regime": "hpp",
+        "mortgageAmortizedCents": "95000",
+        "reinvestedCents": "200000",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "32000"
+      },
+      "expected": {
+        "coefficientX100": "120",
+        "grossGainCents": "8035000",
+        "amountToReinvestCents": "27000000",
+        "exemptGainCents": "5951852",
+        "remainingGainCents": "2083148",
+        "taxableGainCents": "1041574",
+        "reinvestRatioTenths": "741",
+        "estimatedIrsCents": "360384",
+        "status": "hppPartialExempt"
+      },
+      "derivation": [
+        "2019 -> 2026 coef = 1.20 -> updated buy 252,000.00; expenses 32,650.00; gross 80,350.00 EUR",
+        "Target to reinvest = 365,000 - 95,000 = 270,000.00 EUR; 200k/270k = 74.1%",
+        "Exempt = round_half_up(8,035,000 * 20,000,000 / 27,000,000) = 5,951,852 cents",
+        "Remaining = 2,083,148 cents; 50% taxable = 1,041,574 cents (€10,415.74); IRS delta = €3,603.84"
+      ]
+    },
+    {
+      "id": "PT-MV-HPP-INELIGIBLE-12M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "DL-57-2024"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "200000",
+        "sellPriceCents": "350000",
+        "buyCostsCents": "0",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "hpp",
+        "mortgageAmortizedCents": "50000",
+        "reinvestedCents": "300000",
+        "hpp12MonthsMet": false,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "exemptGainCents": "0",
+        "remainingGainCents": "15000000",
+        "taxableGainCents": "7500000",
+        "estimatedIrsCents": "2483691",
+        "status": "hppIneligible"
+      },
+      "derivation": [
+        "HPP fiscal domicile < 12 months -> full reinvestment exemption denied",
+        "50% of 150,000.00 = 75,000.00 EUR taxable -> 2026 IRS = 24,836.91 EUR"
+      ]
+    },
+    {
+      "id": "PT-MV-PRE1989-EXEMPT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "DL-442-A-88"
+      ],
+      "input": {
+        "buyDate": "1988-12-31",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "50000",
+        "sellPriceCents": "300000",
+        "buyCostsCents": "0",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "20000"
+      },
+      "expected": {
+        "isPre1989Date": true,
+        "pre1989Applied": true,
+        "taxableGainCents": "0",
+        "estimatedIrsCents": "0",
+        "status": "pre1989Exempt"
+      },
+      "derivation": [
+        "Acquired 1988-12-31 (< 1989-01-01) with DL 442-A/88 exclusion enabled -> taxable €0"
+      ]
+    },
+    {
+      "id": "PT-MV-BREAKEVEN",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "LAW-SPEC#S1"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "200000",
+        "sellPriceCents": "210000",
+        "buyCostsCents": "10000",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "20000"
+      },
+      "expected": {
+        "grossGainCents": "0",
+        "taxableGainCents": "0",
+        "estimatedIrsCents": "0",
+        "status": "breakEven"
+      },
+      "derivation": [
+        "210,000 - 200,000 - 10,000 = 0.00 EUR -> breakEven, IRS = €0"
+      ]
+    },
+    {
+      "id": "PT-MV-SOLIDARITY-HI",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-mv-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "CIRS-Art-68-A"
+      ],
+      "input": {
+        "buyDate": "2025-01-15",
+        "sellDate": "2026-06-15",
+        "buyPriceCents": "100000",
+        "sellPriceCents": "700000",
+        "buyCostsCents": "0",
+        "sellCostsCents": "0",
+        "improvementCents": "0",
+        "regime": "standard",
+        "mortgageAmortizedCents": "0",
+        "reinvestedCents": "0",
+        "hpp12MonthsMet": true,
+        "pre1989Exempt": true,
+        "otherIncomeCents": "0"
+      },
+      "expected": {
+        "taxableGainCents": "30000000",
+        "estimatedIrsCents": "13919136",
+        "marginalRateBps": "4800",
+        "status": "taxable50"
+      },
+      "derivation": [
+        "50% of 600,000 = 300,000.00 EUR taxable",
+        "2026 progressive IRS = 132,441.36 + solidarity (2.5% on 170k = 4,250 + 5% on 50k = 2,500) = 139,191.36 EUR"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "PT-MV-AMOUNT-001: Non-negative EUR cents up to €10B with PT dot grouping & comma decimal",
+      "digits": 2,
+      "decimal": ",",
+      "group": ".",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000000",
+      "grouped": [
+        "180.000,50",
+        18000050
+      ],
+      "extra": [
+        [
+          "180000,5",
+          18000050
+        ],
+        [
+          "180000.50",
+          null
+        ],
+        [
+          "1.23,45",
+          null
+        ],
+        [
+          "1,234",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "10000000001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "sellDateChronology": {
+        "basis": "PT-MAIS-VALIAS-P1-001: Reversed, empty, invalid or out-of-window sell date retracts netProceedsAfterTaxCents",
+        "field": "sellDate",
+        "outputId": "netProceedsAfterTaxCents",
+        "evaluationDate": "2026-06-20",
+        "valid": [
+          "2026-06-20",
+          28211262
+        ],
+        "cases": [
+          [
+            "2012-01-01",
+            null
+          ],
+          [
+            "",
+            null
+          ],
+          [
+            "2026-02-30",
+            null
+          ],
+          [
+            "2026-06-20",
+            28211262
+          ]
+        ]
+      },
+      "sellPriceField": {
+        "basis": "PT-MV-FIELD-PRICE-001: Invalid or negative sale price retracts taxableGainCents",
+        "field": "sellPriceCents",
+        "outputId": "taxableGainCents",
+        "evaluationDate": "2026-06-20",
+        "valid": [
+          "310000",
+          3140000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-500",
+            null
+          ],
+          [
+            "310000.50",
+            null
+          ],
+          [
+            "310.000,00",
+            3140000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "holding24MonthsBoundary": {
+        "basis": "PT-MV-24M-BOUNDARY: CIRS Art. 50 monetary coefficient applies only when held strictly > 24 months",
+        "field": "sellDate",
+        "outputId": "coefficientX100",
+        "evaluationDate": "2026-05-16",
+        "before": [
+          {
+            "buyDate": "2024-05-15",
+            "sellDate": "2026-05-14"
+          },
+          100
+        ],
+        "at": [
+          {
+            "buyDate": "2024-05-15",
+            "sellDate": "2026-05-15"
+          },
+          100
+        ],
+        "after": [
+          {
+            "buyDate": "2024-05-15",
+            "sellDate": "2026-05-16"
+          },
+          102
+        ]
+      },
+      "pre1989Boundary": {
+        "basis": "PT-MV-PRE1989-BOUNDARY: DL 442-A/88 exclusion strictly before 1989-01-01",
+        "field": "buyDate",
+        "outputId": "isPre1989Date",
+        "evaluationDate": "2026-06-20",
+        "before": [
+          "1988-12-31",
+          true
+        ],
+        "at": [
+          "1989-01-01",
+          false
+        ],
+        "after": [
+          "1989-01-02",
+          false
+        ]
+      },
+      "portariaYearSwitchBoundary": {
+        "basis": "PT-MV-PORTARIA-SWITCH: Portaria 382/2025/1 (1.17) vs Portaria 457/2026/1 (1.20) for 2018 acquisition",
+        "field": "sellDate",
+        "outputId": "coefficientX100",
+        "before": [
+          {
+            "buyDate": "2018-05-15",
+            "sellDate": "2025-12-31",
+            "evaluationDate": "2025-12-31"
+          },
+          117
+        ],
+        "at": [
+          {
+            "buyDate": "2018-05-15",
+            "sellDate": "2026-01-01",
+            "evaluationDate": "2026-01-01"
+          },
+          120
+        ],
+        "after": [
+          {
+            "buyDate": "2018-05-15",
+            "sellDate": "2026-06-20",
+            "evaluationDate": "2026-06-20"
+          },
+          120
+        ]
+      },
+      "solidarity80kBoundary": {
+        "basis": "PT-MV-SOLIDARITY-80K: CIRS Art. 68-A 2.5% solidarity surcharge kicks in above €80,000",
+        "field": "otherIncomeCents",
+        "outputId": "estimatedIrsCents",
+        "evaluationDate": "2026-06-15",
+        "before": [
+          {
+            "buyDate": "2025-01-15",
+            "sellDate": "2026-06-15",
+            "buyPriceCents": "100000",
+            "sellPriceCents": "100200",
+            "buyCostsCents": "0",
+            "sellCostsCents": "0",
+            "improvementCents": "0",
+            "otherIncomeCents": "79900"
+          },
+          4460
+        ],
+        "at": [
+          {
+            "buyDate": "2025-01-15",
+            "sellDate": "2026-06-15",
+            "buyPriceCents": "100000",
+            "sellPriceCents": "100200",
+            "buyCostsCents": "0",
+            "sellCostsCents": "0",
+            "improvementCents": "0",
+            "otherIncomeCents": "79901"
+          },
+          4463
+        ],
+        "after": [
+          {
+            "buyDate": "2025-01-15",
+            "sellDate": "2026-06-15",
+            "buyPriceCents": "100000",
+            "sellPriceCents": "100200",
+            "buyCostsCents": "0",
+            "sellCostsCents": "0",
+            "improvementCents": "0",
+            "otherIncomeCents": "80000"
+          },
+          4710
+        ]
+      }
+    }
+  }
+}
