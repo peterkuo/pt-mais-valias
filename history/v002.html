@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="en" data-region="PT">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Portugal real estate capital gains tax (Mais-Valias Imobiliárias) calculator: Portaria monetary devaluation coefficients, deductible costs, 50% taxable base, HPP reinvestment, and IRS brackets. 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PT Property Mais-Valias">
+  <meta property="og:description" content="Calculate Portugal property capital gains (CIRS Anexo G), inflation coefficients, HPP reinvestment exemption, and 50% IRS impact offline.">
+  <title>PT Property Mais-Valias</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eeebe1;
+  --ink: #1f2a24;
+  --ink-muted: #526058;
+  --accent: #274c5e;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6eff3;
+  --ok: #255b42;
+  --ok-bg: #e7f1eb;
+  --warn: #855210;
+  --warn-bg: #fbf1de;
+  --warn-border: #d8b473;
+  --danger: #922c2c;
+  --danger-bg: #fae9e9;
+  --line: #dcd8cc;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.42 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(12px, 2svh, 22px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+#update[hidden] { display: none; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 74rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.title-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.title-line strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid #c9dce5;
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  flex-shrink: 0;
+  font-weight: 700;
+  background: var(--surface);
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.law-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 0.85rem;
+  line-height: 1.38;
+}
+
+.mobile-mini-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.mini-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mini-item span {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.mini-item strong {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.tabs button {
+  background: transparent;
+  border: 0;
+  min-height: var(--tap-min);
+  padding: 6px 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 9px;
+  color: var(--ink-muted);
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000018;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.left-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.preset-btn.is-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.panel {
+  display: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.panel.is-active {
+  display: grid;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sec-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sec-total {
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.grid-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.field span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+  outline: 2px solid #274c5e33;
+}
+
+.holding-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid #c9dce5;
+}
+
+.holding-pill.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.holding-pill.is-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: #e2b3b3;
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  min-height: 44px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.hpp-box, .pre1989-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.result-card {
+  gap: 10px;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-pill.is-exempt {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.status-pill.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.hero-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-box {
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-box.is-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.hero-lbl {
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.hero-val {
+  font-size: clamp(1.22rem, 2.2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ledger {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid #ece9df;
+  font-size: 0.84rem;
+}
+
+.ledger-row dt {
+  color: var(--ink-muted);
+  min-width: 0;
+}
+
+.ledger-row dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ledger-row.is-subtotal dt,
+.ledger-row.is-subtotal dd {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ledger-row.is-exempt dd {
+  color: var(--ok);
+}
+
+.ledger-row.is-highlight {
+  background: var(--accent-soft);
+  padding: 7px 8px;
+  border-radius: 7px;
+  border-bottom: 0;
+  margin-block: 3px;
+}
+
+.ledger-row.is-highlight dt,
+.ledger-row.is-highlight dd {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ledger-row.is-net {
+  border-bottom: 0;
+  padding-top: 7px;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.result-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+}
+
+.disclaimer-box {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  line-height: 1.38;
+}
+
+.disclaimer-box p {
+  margin: 0 0 3px;
+}
+
+.disclaimer-box p:last-child {
+  margin-bottom: 0;
+}
+
+.print-only {
+  display: none;
+}
+
+/* Mobile refinements */
+@media (max-width: 899px) {
+  body[data-tab="result"] .preset-bar {
+    display: none;
+  }
+  .grid-2, .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Desktop two-column single-screen layout (1280x800) */
+@media (min-width: 900px) {
+  .mobile-mini-bar, .tabs {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 14px;
+  }
+  .panel {
+    display: grid;
+  }
+  .right-col {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+}
+
+/* Help dialog & shared components */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px 20px;
+}
+
+dialog::backdrop { background: #1f2a2455; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.12rem; }
+dialog h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+dialog p { margin: 4px 0; font-size: 0.88rem; color: var(--ink-muted); }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lang-row label { font-weight: 600; font-size: 0.9rem; }
+#language { min-width: 9.5rem; max-width: 100%; }
+
+.help-section { margin-top: 10px; }
+
+#update, #offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.88rem; }
+
+#versions { margin-block: 12px; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; padding-block: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; font-size: 0.88rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-height: 44px; }
+#pastVersions span { display: flex; gap: 6px; }
+#allVersions { width: 100%; margin-top: 6px; }
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+}
+
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.88rem;
+  max-width: min(92vw, 26rem);
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #00000038;
+}
+
+#toast:popover-open, #toast.show { display: inline-flex; }
+
+#undoBtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #ffffff44;
+  background: #ffffff22;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body {
+    background: #ffffff;
+    padding: 0;
+    display: block;
+    color: #000000;
+  }
+  .app-header, .tabs, .mobile-mini-bar, .preset-bar, .result-actions, #help, dialog, #toast {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #274c5e;
+    padding-bottom: 8px;
+  }
+  .print-only h1 { margin: 0 0 4px; font-size: 1.18rem; }
+  .print-only p { margin: 0; font-size: 0.85rem; color: #444; }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .panel {
+    display: grid !important;
+  }
+  .right-col {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .card, .disclaimer-box {
+    border: 1px solid #bbb;
+    break-inside: avoid;
+  }
+  .hero-box.is-primary {
+    background: #eef3f5;
+    color: #000;
+    border: 1px solid #274c5e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand">
+        <div class="title-line">
+          <strong id="appTitle" data-text="appTitle">PT Property Mais-Valias</strong>
+          <span class="region-badge" data-text="regionBadge">Portugal · CIRS</span>
+        </div>
+        <small class="ver-wrap" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawOutdatedBanner" class="law-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span data-text="lawOutdatedBanner"></span>
+    </div>
+
+    <div id="mobileMiniBar" class="mobile-mini-bar" aria-live="polite">
+      <div class="mini-item">
+        <span data-text="miniTaxable">Taxable (50%)</span>
+        <strong id="miniTaxableVal" class="tabular" dir="ltr">€0.00</strong>
+      </div>
+      <div class="mini-item">
+        <span data-text="miniIrs">Est. IRS</span>
+        <strong id="miniIrsVal" class="tabular" dir="ltr">€0.00</strong>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button id="tabProperty" type="button" role="tab" aria-selected="true" aria-controls="panelProperty" data-text="tabProperty">Property &amp; Costs</button>
+      <button id="tabRegime" type="button" role="tab" aria-selected="false" aria-controls="panelRegime" data-text="tabRegime">HPP &amp; IRS</button>
+      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">Anexo G Result</button>
+    </nav>
+
+    <div id="printHeader" class="print-only">
+      <h1 data-text="printHeaderTitle">Portugal Property Capital Gains Worksheet (IRS · Anexo G)</h1>
+      <p id="printHeaderMeta"></p>
+    </div>
+
+    <div class="workspace">
+      <div class="left-col">
+        <div class="preset-bar">
+          <button id="presetSampleStd" type="button" class="preset-btn" data-text="presetSampleStd">Lisbon Sample</button>
+          <button id="presetSampleHpp" type="button" class="preset-btn" data-text="presetSampleHpp">HPP Reinvest</button>
+          <button id="presetClear" type="button" class="preset-btn is-ghost" data-text="presetClear">Clear</button>
+        </div>
+
+        <section id="panelProperty" class="panel is-active" aria-labelledby="tabProperty">
+          <div class="card">
+            <h2 class="sec-title" data-text="secPurchaseSale">1. Purchase &amp; Sale</h2>
+            <div class="grid-2">
+              <label class="field">
+                <span data-text="buyPriceLabel">Purchase Price (€)</span>
+                <input id="buyPriceInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="buyDateLabel">Purchase Date</span>
+                <input id="buyDateInput" type="date" size="1" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="sellPriceLabel">Sale Price (€)</span>
+                <input id="sellPriceInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="sellDateLabel">Sale Date</span>
+                <input id="sellDateInput" type="date" size="1" dir="ltr">
+              </label>
+            </div>
+            <div id="holdingPill" class="holding-pill" dir="ltr"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <h2 class="sec-title" data-text="secExpenses">2. Deductible Expenses (CIRS Art. 51)</h2>
+              <strong id="expensesTotalPill" class="sec-total tabular" dir="ltr">€0.00</strong>
+            </div>
+            <div class="grid-3">
+              <label class="field">
+                <span data-text="buyCostsLabel">Purchase Costs (IMT, Stamp Duty)</span>
+                <input id="buyCostsInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="sellCostsLabel">Sale Costs (agency, Energy Cert.)</span>
+                <input id="sellCostsInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-text="improvementLabel">Improvements (last 12 yrs)</span>
+                <input id="improvementInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelRegime" class="panel" aria-labelledby="tabRegime">
+          <div class="card">
+            <h2 class="sec-title" data-text="secRegime">3. Tax Regime &amp; HPP Reinvestment</h2>
+            <div class="seg-row" role="group">
+              <button id="regimeStdBtn" type="button" class="seg-btn" aria-pressed="true" data-text="regimeNonHpp">Non-HPP (50% Rule)</button>
+              <button id="regimeHppBtn" type="button" class="seg-btn" aria-pressed="false" data-text="regimeHpp">HPP (Primary Home)</button>
+            </div>
+
+            <div id="hppBox" class="hpp-box" hidden>
+              <div class="grid-2">
+                <label class="field">
+                  <span data-text="hppMortgageLabel">Mortgage Paid Off at Sale (€)</span>
+                  <input id="hppMortgageInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="hppReinvestLabel">Reinvested in New HPP (€)</span>
+                  <input id="hppReinvestInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+                </label>
+              </div>
+              <p id="hppTargetNote" class="hint-text tabular"></p>
+              <label class="check-row">
+                <input id="hpp12MonthsCheck" type="checkbox" size="1" checked>
+                <span data-text="hpp12MonthsLabel">12-month fiscal domicile in sold HPP met (DL 57/2024)</span>
+              </label>
+            </div>
+
+            <div id="pre1989Box" class="pre1989-box" hidden>
+              <label class="check-row">
+                <input id="pre1989Check" type="checkbox" size="1" checked>
+                <span data-text="pre1989Label">Acquired before 01/01/1989 (DL 442-A/88 exempt)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="sec-title" data-text="secIrs">4. IRS Bracket Estimate (CIRS Art. 68)</h2>
+            <div class="grid-1">
+              <label class="field">
+                <span data-text="otherIncomeLabel">Other Annual Taxable Income (€)</span>
+                <input id="otherIncomeInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr">
+              </label>
+            </div>
+            <p class="hint-text" data-text="otherIncomeHint"></p>
+          </div>
+        </section>
+      </div>
+
+      <section id="panelResult" class="panel right-col" aria-labelledby="tabResult">
+        <div id="resultCard" class="card result-card" aria-live="polite">
+          <div class="result-head">
+            <h2 class="sec-title" data-text="resultTitle">Capital Gains Summary</h2>
+            <span id="statusPill" class="status-pill">50% Taxable Inclusion</span>
+          </div>
+
+          <div class="hero-pair">
+            <div class="hero-box is-primary">
+              <span class="hero-lbl" data-text="heroLabelTaxable">Taxable Gain (50% Rule)</span>
+              <output id="heroTaxableVal" class="hero-val tabular" dir="ltr">€0.00</output>
+            </div>
+            <div class="hero-box">
+              <span class="hero-lbl" data-text="heroLabelEstIrs">Estimated IRS Impact</span>
+              <output id="heroIrsVal" class="hero-val tabular" dir="ltr">€0.00</output>
+            </div>
+          </div>
+
+          <dl class="ledger">
+            <div class="ledger-row">
+              <dt data-text="rowSalePrice">Sale Price (Realização)</dt>
+              <dd id="rowSaleVal" class="tabular" dir="ltr">€0.00</dd>
+            </div>
+            <div class="ledger-row">
+              <dt id="rowUpdatedBuyLabel">Inflation-Adjusted Cost (1.00×)</dt>
+              <dd id="rowUpdatedBuyVal" class="tabular" dir="ltr">−€0.00</dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-text="rowExpenses">Deductible Expenses</dt>
+              <dd id="rowExpensesVal" class="tabular" dir="ltr">−€0.00</dd>
+            </div>
+            <div class="ledger-row is-subtotal">
+              <dt data-text="rowGrossGain">Gross Capital Gain</dt>
+              <dd id="rowGrossGainVal" class="tabular" dir="ltr">€0.00</dd>
+            </div>
+            <div id="hppExemptRow" class="ledger-row is-exempt" hidden>
+              <dt data-text="rowHppExempt">HPP Reinvestment Exemption</dt>
+              <dd id="rowHppExemptVal" class="tabular" dir="ltr">−€0.00</dd>
+            </div>
+            <div class="ledger-row is-highlight">
+              <dt data-text="rowTaxable50">Taxable Base (50% · Art. 43)</dt>
+              <dd id="rowTaxableVal" class="tabular" dir="ltr">€0.00</dd>
+            </div>
+            <div class="ledger-row">
+              <dt id="rowEstIrsLabel">Estimated IRS (2026)</dt>
+              <dd id="rowEstIrsVal" class="tabular" dir="ltr">€0.00</dd>
+            </div>
+            <div class="ledger-row is-net">
+              <dt data-text="rowNetKeep">Net Cash After Fees, Mortgage &amp; IRS</dt>
+              <dd id="rowNetKeepVal" class="tabular" dir="ltr">€0.00</dd>
+            </div>
+          </dl>
+
+          <div class="result-actions">
+            <button id="share" type="button" class="btn-primary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span data-text="share">Share Summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printBtn">Print / PDF A4</span>
+            </button>
+            <button id="csvBtn" type="button" class="btn-secondary">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span data-text="csvBtn">Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <aside id="disclaimerBox" class="disclaimer-box" aria-label="Legal Disclaimer">
+          <p><strong data-text="disclaimerRefOnly"></strong> <span data-text="disclaimerNotAdvice"></span></p>
+          <p data-text="disclaimerAuthority"></p>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Portugal Legal Basis (2025–2026)</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+      <p data-text="rulesBody3"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Region Scope &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pt-mais-valias&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Region-locked PT tool: UI in Portuguese (pt) and English (en).
+// Unlisted primary browser languages fall back strictly to en (R127 / languages.md).
+const messages = {
+  "pt": {
+    "name": "Português (PT)",
+    "appTitle": "Mais-Valias Imóveis",
+    "appSubtitle": "Simulador IRS Imobiliário · Portugal",
+    "regionBadge": "Portugal · CIRS",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda e Regras",
+    "close": "Fechar",
+    "lawOutdatedBanner": "Aviso de revisão anual: os coeficientes e escalões de 2025–2026 podem ter sido atualizados após 2027-01-01. Confirme na Portaria em vigor no Portal das Finanças (simulador mantido aberto para consulta).",
+    "presetSampleStd": "Exemplo Lisboa",
+    "presetSampleHpp": "Exemplo HPP",
+    "presetClear": "Limpar",
+    "sampleStdLoaded": "Exemplo padrão (Lisboa) carregado.",
+    "sampleHppLoaded": "Exemplo de reinvestimento HPP carregado.",
+    "clearedToast": "Valores repostos a zero.",
+    "undo": "Anular",
+    "restored": "Estado anterior reposto.",
+    "tabProperty": "Imóvel e Despesas",
+    "tabRegime": "HPP e IRS",
+    "tabResult": "Resultado Anexo G",
+    "secPurchaseSale": "1. Aquisição e Venda",
+    "buyPriceLabel": "Valor de Aquisição (€)",
+    "buyDateLabel": "Data de Aquisição",
+    "sellPriceLabel": "Valor de Realização / Venda (€)",
+    "sellDateLabel": "Data de Venda",
+    "holdingPrefix": "Detenção",
+    "holdingYearsMos": "{y}a {m}m",
+    "holdingOver24": "> 24 meses · Coef. {coef}× ({portaria})",
+    "holdingUnder24": "≤ 24 meses · Sem correção (1,00×)",
+    "holdingInvalid": "A data de venda tem de ser posterior à de aquisição.",
+    "secExpenses": "2. Despesas e Encargos (Art. 51.º CIRS)",
+    "buyCostsLabel": "Custos na Compra (IMT, Selo, escritura)",
+    "sellCostsLabel": "Custos na Venda (comissão imobiliária, CE)",
+    "improvementLabel": "Obras de Valorização (últimos 12 anos)",
+    "expensesTotalLabel": "Total de encargos dedutíveis",
+    "secRegime": "3. Regime de Tributação e Reinvestimento",
+    "regimeNonHpp": "Não-HPP (Regra 50%)",
+    "regimeHpp": "HPP (Reinvestimento)",
+    "hppMortgageLabel": "Empréstimo amortizado na venda (€)",
+    "hppReinvestLabel": "Valor reinvestido em nova HPP (€)",
+    "hppTargetNote": "Valor líquido a reinvestir: {target} (prazo: 24m antes ou 36m após a venda)",
+    "hpp12MonthsLabel": "Domicílio fiscal na HPP há ≥ 12 meses (DL n.º 57/2024) ou exceção legal",
+    "pre1989Label": "Adquirido antes de 01/01/1989 (exclusão DL 442-A/88, exceto terreno p/ construção)",
+    "secIrs": "4. Estimativa de Englobamento IRS (Art. 68.º)",
+    "otherIncomeLabel": "Outros rendimentos coletáveis anuais (€)",
+    "otherIncomeHint": "Opcional. Os 50% da mais-valia somam-se a este valor (residentes e não residentes).",
+    "resultTitle": "Apuramento Mais-Valias",
+    "statusTaxable50": "Regra dos 50% aplicável",
+    "statusHppFullExempt": "100% Isento (HPP)",
+    "statusHppPartialExempt": "Isenção Parcial HPP ({pct}%)",
+    "statusHppNoReinvest": "HPP sem reinvestimento",
+    "statusHppIneligible": "HPP < 12 meses (sem isenção)",
+    "statusPre1989Exempt": "Não sujeito (Pré-1989)",
+    "statusCapitalLoss": "Menos-valia (0 € imposto)",
+    "statusBreakEven": "Sem mais-valia (0 €)",
+    "statusInvalidDates": "Verifique as datas",
+    "heroLabelTaxable": "Mais-Valia Tributável (50%)",
+    "heroLabelEstIrs": "IRS Estimado (Englob.)",
+    "miniTaxable": "Tributável (50%)",
+    "miniIrs": "IRS Est.",
+    "rowSalePrice": "Valor de realização (Venda)",
+    "rowUpdatedBuy": "Aquisição atualizada ({coef}×)",
+    "rowExpenses": "Despesas e encargos dedutíveis",
+    "rowGrossGain": "Mais-valia bruta apurada",
+    "rowHppExempt": "Exclusão por reinvestimento HPP",
+    "rowTaxable50": "Matéria coletável (50% · Art. 43.º)",
+    "rowEstIrs": "IRS estimado ({year} · escalão {rate}%)",
+    "rowNetKeep": "Valor líquido após comissão, crédito e IRS",
+    "share": "Partilhar Resumo",
+    "printBtn": "Imprimir / PDF A4",
+    "csvBtn": "Exportar CSV",
+    "shareCopied": "Resumo e ligação copiados.",
+    "shareFailed": "Não foi possível copiar o resumo.",
+    "csvExported": "Ficheiro CSV exportado (UTF-8).",
+    "printHeaderTitle": "Folha de Apuramento — Mais-Valias Imobiliárias (IRS · Anexo G)",
+    "printHeaderMeta": "Simulação local · Portaria {portaria} · Gerado em {date}",
+    "disclaimerRefOnly": "Apenas para simulação indicativa.",
+    "disclaimerNotAdvice": "Não constitui aconselhamento fiscal ou jurídico oficial.",
+    "disclaimerAuthority": "Base legal: CIRS 2025–2026 · Autoridade Tributária e Aduaneira (AT).",
+    "rulesHeading": "Enquadramento Legal (Portugal 2025–2026)",
+    "rulesBody1": "Correção monetária (Art. 50.º CIRS): aplica-se o coeficiente da Portaria n.º 382/2025/1 (vendas em 2025) ou Portaria n.º 457/2026/1 (vendas em 2026) quando decorrem mais de 24 meses entre compra e venda.",
+    "rulesBody2": "Regra dos 50% (Art. 43.º CIRS): apenas 50% do saldo positivo é sujeito a englobamento obrigatório nas taxas progressivas do Art. 68.º (aplicável a residentes e, desde 2023, a não residentes). Imóveis adquiridos antes de 01/01/1989 estão excluídos (DL 442-A/88).",
+    "rulesBody3": "Isenção HPP (Art. 10.º n.º 5 e DL n.º 57/2024): reinvestimento noutra HPP em 24 meses antes ou 36 meses após a venda, exigindo 12 meses de domicílio fiscal. O regime transitório de amortização de crédito de segundas habitações expirou em 31/12/2024.",
+    "regionHeading": "Âmbito Territorial e Isenção de Responsabilidade",
+    "regionNotice": "Ferramenta exclusiva para imóveis em Portugal (CIRS). Apenas para simulação indicativa; não substitui a liquidação da Autoridade Tributária (AT) nem o parecer de um Contabilista Certificado. Dados processados 100% no dispositivo.",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abre uma versão fixa num novo separador com definições isoladas, ou descarrega o ficheiro HTML.",
+    "openPast": "Abrir",
+    "savePast": "Descarregar",
+    "pastAll": "Mostrar todas as versões",
+    "pastLoading": "A carregar…",
+    "pastEmpty": "Sem versões anteriores disponíveis.",
+    "pastUnavailable": "Ligue-se à internet e reabra o histórico para tentar novamente.",
+    "installApple": "No Safari, toque em Partilhar → Ecrã principal → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮ e escolha Instalar ou Adicionar ao ecrã principal.",
+    "download": "Descarregar HTML offline",
+    "browserUpdates": "O navegador verifica atualizações automaticamente ao abrir esta página.",
+    "updates": "Para atualizar a app instalada, toque em «Procurar atualizações e instalar».",
+    "downloadHelp": "Guarda esta versão como ficheiro HTML offline autónomo.",
+    "fixedVersion": "Este ficheiro HTML nunca se atualiza sozinho, mesmo online. Descarregue novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa a Taiwan. Se estas pequenas ferramentas facilitarem o seu dia, espero que aproximem Taiwan do seu coração.",
+    "feedback": "Comunicar erro / sugestão",
+    "moreApps": "Mais apps da TaiOne ↗",
+    "moreAppsAria": "Mais apps da TaiOne (abre num novo separador)",
+    "checkUpdate": "Procurar atualizações e instalar",
+    "checking": "A procurar…",
+    "latest": "Já está na versão mais recente.",
+    "updated": "Atualização guardada. Será aplicada na próxima abertura.",
+    "updateFailed": "Falha na atualização. Tente novamente online.",
+    "shareApp": "Compartilhar este app"
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "PT Property Mais-Valias",
+    "appSubtitle": "Portugal Real Estate Capital Gains Tax",
+    "regionBadge": "Portugal · CIRS",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Tax Rules",
+    "close": "Close",
+    "lawOutdatedBanner": "Annual review notice: 2025–2026 coefficients and IRS brackets may have been updated after 2027-01-01. Verify latest AT Portaria rates (calculator remains open for reference).",
+    "presetSampleStd": "Lisbon Sample",
+    "presetSampleHpp": "HPP Reinvest",
+    "presetClear": "Clear",
+    "sampleStdLoaded": "Standard Lisbon property sample loaded.",
+    "sampleHppLoaded": "Primary home (HPP) reinvestment sample loaded.",
+    "clearedToast": "Inputs cleared to zero.",
+    "undo": "Undo",
+    "restored": "Previous values restored.",
+    "tabProperty": "Property & Costs",
+    "tabRegime": "HPP & IRS",
+    "tabResult": "Anexo G Result",
+    "secPurchaseSale": "1. Purchase & Sale",
+    "buyPriceLabel": "Purchase Price (€)",
+    "buyDateLabel": "Purchase Date",
+    "sellPriceLabel": "Sale Price (€)",
+    "sellDateLabel": "Sale Date",
+    "holdingPrefix": "Holding",
+    "holdingYearsMos": "{y}y {m}m",
+    "holdingOver24": "> 24 months · Coef. {coef}× ({portaria})",
+    "holdingUnder24": "≤ 24 months · No inflation coef. (1.00×)",
+    "holdingInvalid": "Sale date must be on or after purchase date.",
+    "secExpenses": "2. Deductible Expenses (CIRS Art. 51)",
+    "buyCostsLabel": "Purchase Costs (IMT, Stamp Duty, notary)",
+    "sellCostsLabel": "Sale Costs (agency fee, Energy Cert.)",
+    "improvementLabel": "Improvement Works (last 12 years)",
+    "expensesTotalLabel": "Total deductible expenses",
+    "secRegime": "3. Tax Regime & HPP Reinvestment",
+    "regimeNonHpp": "Non-HPP (50% Rule)",
+    "regimeHpp": "HPP (Primary Home)",
+    "hppMortgageLabel": "Mortgage Paid Off at Sale (€)",
+    "hppReinvestLabel": "Reinvested in New HPP (€)",
+    "hppTargetNote": "Net proceeds to reinvest: {target} (window: 24m before to 36m after sale)",
+    "hpp12MonthsLabel": "12-month fiscal domicile in sold HPP met (DL 57/2024) or legal exception",
+    "pre1989Label": "Acquired before 01/01/1989 (DL 442-A/88 exempt, unless building plot)",
+    "secIrs": "4. IRS Bracket Estimate (CIRS Art. 68)",
+    "otherIncomeLabel": "Other Annual Taxable Income (€)",
+    "otherIncomeHint": "Optional. The 50% taxable gain is added to this income (residents & non-residents).",
+    "resultTitle": "Capital Gains Summary",
+    "statusTaxable50": "50% Taxable Inclusion",
+    "statusHppFullExempt": "100% HPP Exempt",
+    "statusHppPartialExempt": "Partial HPP Exemption ({pct}%)",
+    "statusHppNoReinvest": "HPP (No Reinvestment)",
+    "statusHppIneligible": "HPP < 12m (Not Exempt)",
+    "statusPre1989Exempt": "Pre-1989 Exempt",
+    "statusCapitalLoss": "Capital Loss (€0 Tax)",
+    "statusBreakEven": "No Gain (€0)",
+    "statusInvalidDates": "Check Dates",
+    "heroLabelTaxable": "Taxable Gain (50% Rule)",
+    "heroLabelEstIrs": "Estimated IRS Impact",
+    "miniTaxable": "Taxable (50%)",
+    "miniIrs": "Est. IRS",
+    "rowSalePrice": "Sale Price (Realização)",
+    "rowUpdatedBuy": "Inflation-Adjusted Cost ({coef}×)",
+    "rowExpenses": "Deductible Expenses",
+    "rowGrossGain": "Gross Capital Gain",
+    "rowHppExempt": "HPP Reinvestment Exemption",
+    "rowTaxable50": "Taxable Base (50% · Art. 43)",
+    "rowEstIrs": "Estimated IRS ({year} · {rate}% bracket)",
+    "rowNetKeep": "Net Cash After Fees, Mortgage & IRS",
+    "share": "Share Summary",
+    "printBtn": "Print / PDF A4",
+    "csvBtn": "Export CSV",
+    "shareCopied": "Summary and link copied.",
+    "shareFailed": "Unable to copy summary.",
+    "csvExported": "CSV exported (UTF-8).",
+    "printHeaderTitle": "Portugal Property Capital Gains Worksheet (IRS · Anexo G)",
+    "printHeaderMeta": "Local simulation · {portaria} · Generated {date}",
+    "disclaimerRefOnly": "For reference and simulation only.",
+    "disclaimerNotAdvice": "Not official legal or tax advice.",
+    "disclaimerAuthority": "Legal basis: CIRS 2025–2026 · Autoridade Tributária e Aduaneira (AT).",
+    "rulesHeading": "Portugal Legal Basis (2025–2026)",
+    "rulesBody1": "Monetary Devaluation (CIRS Art. 50): applies Portaria n.º 382/2025/1 (2025 sales) or Portaria n.º 457/2026/1 (2026 sales) when held over 24 months.",
+    "rulesBody2": "50% Inclusion Rule (CIRS Art. 43): only 50% of positive gains are aggregated (englobamento) into progressive Art. 68 brackets (applies to residents and post-2023 non-residents). Properties bought before 1 Jan 1989 are exempt (DL 442-A/88).",
+    "rulesBody3": "HPP Exemption (CIRS Art. 10 & DL 57/2024): reinvest net proceeds into a new primary home within 24m before or 36m after sale, with ≥12 months fiscal domicile. The temporary non-HPP mortgage payoff exemption expired on 31 Dec 2024.",
+    "regionHeading": "Region Scope & Disclaimer",
+    "regionNotice": "Strictly for Portuguese real estate under CIRS. For reference only; does not constitute formal tax or legal advice or replace AT assessment. 100% local calculation with zero uploads.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
+  }
+};
+
+function matchLanguage(code) {
+  if (!code || code === 'auto') return null;
+  const tag = String(code).trim().toLowerCase().replaceAll('_', '-');
+  if (tag === 'pt' || tag.startsWith('pt-')) return 'pt';
+  if (tag === 'en' || tag.startsWith('en-')) return 'en';
+  return null;
+}
+
+function detectLanguage(list, fallback) {
+  const first = Array.isArray(list) ? list[0] : undefined;
+  return matchLanguage(first || fallback) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Portugal Real Estate Capital Gains (Mais-Valias Imobiliárias - IRS Categoria G)
+// Based on Código do IRS (CIRS) Art. 10.º, 43.º, 44.º, 46.º, 50.º, 51.º, 68.º, 68.º-A,
+// Decreto-Lei n.º 442-A/88 Art. 5.º (pre-1989 exclusion),
+// Decreto-Lei n.º 57/2024 (HPP 12-month domicile & successive reinvestment),
+// Portaria n.º 382/2025/1 (2025 sales) and Portaria n.º 457/2026/1 (2026 sales).
+// All monetary inputs and outputs are in integer Euro cents (EUR * 100).
+
+const LAW_META = Object.freeze({
+  region: 'PT',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Autoridade Tributária e Aduaneira (AT) · CIRS Art. 10.º, 43.º, 50.º, 51.º, 68.º',
+  officialUrl: 'https://info.portaldasfinancas.gov.pt/'
+});
+
+const MAX_CENTS = 10_000_000_000_00; // €10B upper guard
+
+// Portaria n.º 382/2025/1 (for alienations in 2025)
+const COEFFICIENTS_2025 = Object.freeze({
+  1970: 66.89, 1971: 61.37, 1972: 56.82, 1973: 50.73, 1974: 40.59,
+  1975: 35.46, 1976: 29.79, 1977: 23.46, 1978: 19.23, 1979: 15.51,
+  1980: 12.68, 1981: 10.57, 1982: 8.63, 1983: 6.88, 1984: 5.33,
+  1985: 4.48, 1986: 4.01, 1987: 3.67, 1988: 3.33, 1989: 3.00,
+  1990: 2.69, 1991: 2.38, 1992: 2.18, 1993: 2.01, 1994: 1.92,
+  1995: 1.84, 1996: 1.80, 1997: 1.77, 1998: 1.72, 1999: 1.70,
+  2000: 1.67, 2001: 1.55, 2002: 1.49, 2003: 1.45, 2004: 1.43,
+  2005: 1.40, 2006: 1.34, 2007: 1.32, 2008: 1.28, 2009: 1.30,
+  2010: 1.28, 2011: 1.24, 2012: 1.20, 2013: 1.20, 2014: 1.20,
+  2015: 1.20, 2016: 1.19, 2017: 1.18, 2018: 1.17, 2019: 1.17,
+  2020: 1.17, 2021: 1.16, 2022: 1.06, 2023: 1.02, 2024: 1.00,
+  2025: 1.00
+});
+
+// Portaria n.º 457/2026/1 (for alienations in 2026)
+const COEFFICIENTS_2026 = Object.freeze({
+  1970: 68.42, 1971: 62.77, 1972: 58.12, 1973: 51.89, 1974: 41.52,
+  1975: 36.27, 1976: 30.47, 1977: 24.00, 1978: 19.67, 1979: 15.86,
+  1980: 12.97, 1981: 10.81, 1982: 8.83, 1983: 7.04, 1984: 5.45,
+  1985: 4.58, 1986: 4.10, 1987: 3.75, 1988: 3.41, 1989: 3.07,
+  1990: 2.75, 1991: 2.43, 1992: 2.23, 1993: 2.06, 1994: 1.96,
+  1995: 1.88, 1996: 1.84, 1997: 1.81, 1998: 1.76, 1999: 1.74,
+  2000: 1.71, 2001: 1.58, 2002: 1.52, 2003: 1.48, 2004: 1.46,
+  2005: 1.43, 2006: 1.37, 2007: 1.35, 2008: 1.31, 2009: 1.33,
+  2010: 1.31, 2011: 1.27, 2012: 1.23, 2013: 1.23, 2014: 1.23,
+  2015: 1.23, 2016: 1.22, 2017: 1.21, 2018: 1.20, 2019: 1.20,
+  2020: 1.20, 2021: 1.19, 2022: 1.08, 2023: 1.04, 2024: 1.02,
+  2025: 1.00, 2026: 1.00
+});
+
+// CIRS Art. 68.º progressive brackets (rates in basis points / percentage, limits in cents)
+const IRS_BRACKETS_2025 = Object.freeze([
+  { upToCents: 8_059_00, ratePct: 12.50 },
+  { upToCents: 12_160_00, ratePct: 16.00 },
+  { upToCents: 17_233_00, ratePct: 21.50 },
+  { upToCents: 22_306_00, ratePct: 24.40 },
+  { upToCents: 28_400_00, ratePct: 31.40 },
+  { upToCents: 41_629_00, ratePct: 34.90 },
+  { upToCents: 44_987_00, ratePct: 43.10 },
+  { upToCents: 83_696_00, ratePct: 44.60 },
+  { upToCents: Infinity, ratePct: 48.00 }
+]);
+
+const IRS_BRACKETS_2026 = Object.freeze([
+  { upToCents: 8_342_00, ratePct: 12.20 },
+  { upToCents: 12_587_00, ratePct: 15.20 },
+  { upToCents: 17_838_00, ratePct: 20.70 },
+  { upToCents: 23_089_00, ratePct: 23.60 },
+  { upToCents: 29_397_00, ratePct: 30.60 },
+  { upToCents: 43_090_00, ratePct: 34.60 },
+  { upToCents: 46_566_00, ratePct: 43.10 },
+  { upToCents: 86_634_00, ratePct: 44.60 },
+  { upToCents: Infinity, ratePct: 48.00 }
+]);
+
+const SAMPLE_STANDARD = Object.freeze({
+  buyDate: '2018-05-15',
+  sellDate: '2026-06-20',
+  buyPriceCents: 180_000_00,
+  sellPriceCents: 310_000_00,
+  buyCostsCents: 7_200_00,
+  sellCostsCents: 15_500_00,
+  improvementCents: 8_500_00,
+  regime: 'standard',
+  mortgageAmortizedCents: 0,
+  reinvestedCents: 0,
+  hpp12MonthsMet: true,
+  pre1989Exempt: true,
+  otherIncomeCents: 28_000_00
+});
+
+const SAMPLE_HPP = Object.freeze({
+  buyDate: '2019-03-10',
+  sellDate: '2026-07-15',
+  buyPriceCents: 210_000_00,
+  sellPriceCents: 365_000_00,
+  buyCostsCents: 8_400_00,
+  sellCostsCents: 18_250_00,
+  improvementCents: 6_000_00,
+  regime: 'hpp',
+  mortgageAmortizedCents: 95_000_00,
+  reinvestedCents: 200_000_00,
+  hpp12MonthsMet: true,
+  pre1989Exempt: true,
+  otherIncomeCents: 32_000_00
+});
+
+const EMPTY_INPUT = Object.freeze({
+  buyDate: '2020-01-15',
+  sellDate: '2026-06-15',
+  buyPriceCents: 0,
+  sellPriceCents: 0,
+  buyCostsCents: 0,
+  sellCostsCents: 0,
+  improvementCents: 0,
+  regime: 'standard',
+  mortgageAmortizedCents: 0,
+  reinvestedCents: 0,
+  hpp12MonthsMet: true,
+  pre1989Exempt: true,
+  otherIncomeCents: 0
+});
+
+function parseIsoDateUtc(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const ms = Date.UTC(year, month - 1, day);
+  const check = new Date(ms);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() + 1 !== month || check.getUTCDate() !== day) {
+    return null;
+  }
+  return { year, month, day, ms };
+}
+
+function isLawReviewDue(now = new Date(), meta = LAW_META) {
+  const due = parseIsoDateUtc(meta?.reviewDue);
+  if (!due) return false;
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return todayUtc >= due.ms;
+}
+
+function clampCents(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_CENTS, Math.max(0, Math.round(n)));
+}
+
+function eurosToCents(raw) {
+  if (typeof raw === 'number') return clampCents(Math.round(raw * 100), 0);
+  if (typeof raw !== 'string') return 0;
+  const cleaned = raw.replace(/\s+/g, '').replace(/[€]/g, '');
+  if (!cleaned) return 0;
+  // Support both "180.000,50" (PT) and "180000.50" / "180,000.50" (EN)
+  let normalized = cleaned;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+    normalized = cleaned.replaceAll('.', '').replace(',', '.');
+  } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+    normalized = cleaned.replaceAll(',', '');
+  } else if (cleaned.includes(',') && !cleaned.includes('.')) {
+    normalized = cleaned.replace(',', '.');
+  }
+  const num = Number(normalized);
+  return Number.isFinite(num) ? clampCents(Math.round(num * 100), 0) : 0;
+}
+
+function addUtcMonthsClamped(dateParts, monthsToAdd) {
+  const totalMonths = dateParts.year * 12 + (dateParts.month - 1) + monthsToAdd;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonthIndex = ((totalMonths % 12) + 12) % 12;
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonthIndex + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(dateParts.day, lastDayOfTargetMonth);
+  return Date.UTC(targetYear, targetMonthIndex, clampedDay);
+}
+
+function computeHoldingPeriod(buyDateStr, sellDateStr) {
+  const buy = parseIsoDateUtc(buyDateStr);
+  const sell = parseIsoDateUtc(sellDateStr);
+  if (!buy || !sell) {
+    return { valid: false, chronological: false, months: 0, yearsPart: 0, monthsPart: 0, over24Months: false };
+  }
+  if (sell.ms < buy.ms) {
+    return { valid: true, chronological: false, months: 0, yearsPart: 0, monthsPart: 0, over24Months: false };
+  }
+  let months = (sell.year - buy.year) * 12 + (sell.month - buy.month);
+  if (sell.day < buy.day) months -= 1;
+  months = Math.max(0, months);
+  const threshold24Ms = addUtcMonthsClamped(buy, 24);
+  const over24Months = sell.ms > threshold24Ms;
+  return {
+    valid: true,
+    chronological: true,
+    months,
+    yearsPart: Math.floor(months / 12),
+    monthsPart: months % 12,
+    over24Months
+  };
+}
+
+function getMonetaryCoefficient(buyYear, sellYear, over24Months) {
+  const tableYear = sellYear <= 2025 ? 2025 : 2026;
+  const portaria = tableYear === 2025 ? 'Portaria n.º 382/2025/1' : 'Portaria n.º 457/2026/1';
+  if (!over24Months) {
+    return { coefficient: 1.0, tableYear, portaria, applied: false };
+  }
+  const table = tableYear === 2025 ? COEFFICIENTS_2025 : COEFFICIENTS_2026;
+  if (Object.hasOwn(table, buyYear)) {
+    return { coefficient: table[buyYear], tableYear, portaria, applied: table[buyYear] > 1.0 };
+  }
+  if (buyYear < 1970) {
+    return { coefficient: table[1970], tableYear, portaria, applied: true, clampedOldYear: true };
+  }
+  return { coefficient: 1.0, tableYear, portaria, applied: false };
+}
+
+function calcProgressiveIrsCents(taxableIncomeCents, taxYear = 2026) {
+  if (taxableIncomeCents <= 0) return { taxCents: 0, marginalRatePct: 0 };
+  const brackets = taxYear <= 2025 ? IRS_BRACKETS_2025 : IRS_BRACKETS_2026;
+  let prevLimit = 0;
+  let taxCents = 0;
+  let marginalRatePct = brackets[0].ratePct;
+
+  for (const b of brackets) {
+    if (taxableIncomeCents <= prevLimit) break;
+    const upper = b.upToCents === Infinity ? taxableIncomeCents : Math.min(taxableIncomeCents, b.upToCents);
+    const slice = Math.max(0, upper - prevLimit);
+    taxCents += Math.round(slice * (b.ratePct / 100));
+    marginalRatePct = b.ratePct;
+    prevLimit = b.upToCents;
+  }
+
+  // CIRS Art. 68.º-A Additional Solidarity Surcharge (2.5% from €80k-€250k, 5% above €250k)
+  const sol1 = 80_000_00;
+  const sol2 = 250_000_00;
+  if (taxableIncomeCents > sol1) {
+    const band1 = Math.min(taxableIncomeCents, sol2) - sol1;
+    taxCents += Math.round(band1 * 0.025);
+  }
+  if (taxableIncomeCents > sol2) {
+    const band2 = taxableIncomeCents - sol2;
+    taxCents += Math.round(band2 * 0.05);
+  }
+
+  return { taxCents, marginalRatePct };
+}
+
+function normalizeState(raw = {}) {
+  const buyParsed = parseIsoDateUtc(raw.buyDate);
+  const sellParsed = parseIsoDateUtc(raw.sellDate);
+  return {
+    buyDate: buyParsed ? raw.buyDate : SAMPLE_STANDARD.buyDate,
+    sellDate: sellParsed ? raw.sellDate : SAMPLE_STANDARD.sellDate,
+    buyPriceCents: clampCents(raw.buyPriceCents, SAMPLE_STANDARD.buyPriceCents),
+    sellPriceCents: clampCents(raw.sellPriceCents, SAMPLE_STANDARD.sellPriceCents),
+    buyCostsCents: clampCents(raw.buyCostsCents, SAMPLE_STANDARD.buyCostsCents),
+    sellCostsCents: clampCents(raw.sellCostsCents, SAMPLE_STANDARD.sellCostsCents),
+    improvementCents: clampCents(raw.improvementCents, SAMPLE_STANDARD.improvementCents),
+    regime: raw.regime === 'hpp' ? 'hpp' : 'standard',
+    mortgageAmortizedCents: clampCents(raw.mortgageAmortizedCents, 0),
+    reinvestedCents: clampCents(raw.reinvestedCents, 0),
+    hpp12MonthsMet: raw.hpp12MonthsMet !== false,
+    pre1989Exempt: raw.pre1989Exempt !== false,
+    otherIncomeCents: clampCents(raw.otherIncomeCents, SAMPLE_STANDARD.otherIncomeCents)
+  };
+}
+
+function calculateMaisValias(input = {}) {
+  const cfg = normalizeState(input);
+  const buyParsed = parseIsoDateUtc(cfg.buyDate);
+  const sellParsed = parseIsoDateUtc(cfg.sellDate);
+  const holding = computeHoldingPeriod(cfg.buyDate, cfg.sellDate);
+
+  const buyYear = buyParsed ? buyParsed.year : 2020;
+  const sellYear = sellParsed ? sellParsed.year : 2026;
+  const isPre1989Date = Boolean(buyParsed && buyParsed.ms < Date.UTC(1989, 0, 1));
+  const pre1989Applied = isPre1989Date && cfg.pre1989Exempt;
+
+  const coefInfo = getMonetaryCoefficient(buyYear, sellYear, holding.over24Months);
+  const updatedBuyCents = Math.round(cfg.buyPriceCents * coefInfo.coefficient);
+  const totalExpensesCents = cfg.buyCostsCents + cfg.sellCostsCents + cfg.improvementCents;
+  const grossGainCents = cfg.sellPriceCents - updatedBuyCents - totalExpensesCents;
+
+  let status = 'taxable50';
+  let amountToReinvestCents = 0;
+  let exemptGainCents = 0;
+  let remainingGainCents = Math.max(0, grossGainCents);
+  let reinvestRatioPct = 0;
+
+  if (!holding.chronological) {
+    status = 'invalidDates';
+    remainingGainCents = 0;
+  } else if (pre1989Applied) {
+    status = 'pre1989Exempt';
+    exemptGainCents = Math.max(0, grossGainCents);
+    remainingGainCents = 0;
+  } else if (grossGainCents <= 0) {
+    status = grossGainCents < 0 ? 'capitalLoss' : 'breakEven';
+    remainingGainCents = 0;
+  } else if (cfg.regime === 'hpp') {
+    amountToReinvestCents = Math.max(0, cfg.sellPriceCents - cfg.mortgageAmortizedCents);
+    if (!cfg.hpp12MonthsMet) {
+      status = 'hppIneligible';
+      exemptGainCents = 0;
+      remainingGainCents = grossGainCents;
+    } else if (amountToReinvestCents === 0) {
+      status = 'hppFullExempt';
+      exemptGainCents = grossGainCents;
+      remainingGainCents = 0;
+      reinvestRatioPct = 100;
+    } else if (cfg.reinvestedCents >= amountToReinvestCents) {
+      status = 'hppFullExempt';
+      exemptGainCents = grossGainCents;
+      remainingGainCents = 0;
+      reinvestRatioPct = 100;
+    } else if (cfg.reinvestedCents > 0) {
+      status = 'hppPartialExempt';
+      exemptGainCents = Math.round((grossGainCents * cfg.reinvestedCents) / amountToReinvestCents);
+      remainingGainCents = grossGainCents - exemptGainCents;
+      reinvestRatioPct = Math.round((cfg.reinvestedCents / amountToReinvestCents) * 1000) / 10;
+    } else {
+      status = 'hppNoReinvest';
+      exemptGainCents = 0;
+      remainingGainCents = grossGainCents;
+    }
+  }
+
+  // CIRS Art. 43.º n.º 2: 50% taxable inclusion (for both residents & post-2023 non-residents)
+  const taxableGainCents = remainingGainCents > 0 ? Math.round(remainingGainCents * 0.5) : 0;
+
+  // IRS Englobamento estimate (Art. 68.º)
+  const irsYear = sellYear <= 2025 ? 2025 : 2026;
+  const baseIrs = calcProgressiveIrsCents(cfg.otherIncomeCents, irsYear);
+  const combinedIrs = calcProgressiveIrsCents(cfg.otherIncomeCents + taxableGainCents, irsYear);
+  const estimatedIrsCents = Math.max(0, combinedIrs.taxCents - baseIrs.taxCents);
+  const effectiveOnGainPct = grossGainCents > 0
+    ? Math.round((estimatedIrsCents / grossGainCents) * 1000) / 10
+    : 0;
+  const effectiveMortgageCents = cfg.regime === 'hpp' ? cfg.mortgageAmortizedCents : 0;
+  const netProceedsAfterTaxCents = cfg.sellPriceCents - cfg.sellCostsCents - effectiveMortgageCents - estimatedIrsCents;
+
+  return {
+    config: cfg,
+    holding,
+    buyYear,
+    sellYear,
+    irsYear,
+    isPre1989Date,
+    pre1989Applied,
+    coefficient: coefInfo.coefficient,
+    portaria: coefInfo.portaria,
+    coefficientApplied: coefInfo.applied,
+    updatedBuyCents,
+    totalExpensesCents,
+    grossGainCents,
+    amountToReinvestCents,
+    reinvestRatioPct,
+    exemptGainCents,
+    remainingGainCents,
+    taxableGainCents,
+    estimatedIrsCents,
+    marginalRatePct: combinedIrs.marginalRatePct,
+    effectiveOnGainPct,
+    netProceedsAfterTaxCents,
+    status
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    COEFFICIENTS_2025,
+    COEFFICIENTS_2026,
+    IRS_BRACKETS_2025,
+    IRS_BRACKETS_2026,
+    SAMPLE_STANDARD,
+    SAMPLE_HPP,
+    EMPTY_INPUT,
+    parseIsoDateUtc,
+    isLawReviewDue,
+    clampCents,
+    eurosToCents,
+    computeHoldingPeriod,
+    getMonetaryCoefficient,
+    calcProgressiveIrsCents,
+    normalizeState,
+    calculateMaisValias
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'pt-mais-valias.language';
+const stateKey = 'pt-mais-valias.state.v1';
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let activeTab = 'property';
+let undoSnapshot = null;
+let toastTimer = 0;
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function showToast(msg, options = {}) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(msg ?? '');
+  if (undoBtn) undoBtn.hidden = !options.canUndo;
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, options.durationMs ?? 2600);
+}
+
+function loadState() {
+  try {
+    if (location.hash && location.hash.startsWith('#s=')) {
+      const parsed = JSON.parse(decodeURIComponent(location.hash.slice(3)));
+      if (parsed && typeof parsed === 'object') return normalizeState(parsed);
+    }
+  } catch {}
+  try {
+    const raw = localStorage.getItem('archive:pt-mais-valias:v002:' + stateKey);
+    if (!raw) return normalizeState(SAMPLE_STANDARD);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeState(SAMPLE_STANDARD);
+    return normalizeState(parsed);
+  } catch {
+    return normalizeState(SAMPLE_STANDARD);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:pt-mais-valias:v002:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {}
+}
+
+function encodeShareHash() {
+  const payload = encodeURIComponent(JSON.stringify(state));
+  return '#s=' + payload;
+}
+
+function formatEur(cents, lang = currentLang(), signed = false) {
+  const absEur = Math.abs(cents) / 100;
+  const formatted = absEur.toLocaleString(lang === 'pt' ? 'pt-PT' : 'en-IE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  const sign = cents < 0 ? '−' : signed && cents > 0 ? '+' : '';
+  return lang === 'pt' ? `${sign}${formatted} €` : `${sign}€${formatted}`;
+}
+
+function centsToInputStr(cents) {
+  if (!cents) return '0';
+  const eur = cents / 100;
+  return Number.isInteger(eur) ? String(eur) : eur.toFixed(2);
+}
+
+function fillInputsFromState() {
+  el('buyPriceInput').value = centsToInputStr(state.buyPriceCents);
+  el('buyDateInput').value = state.buyDate;
+  el('sellPriceInput').value = centsToInputStr(state.sellPriceCents);
+  el('sellDateInput').value = state.sellDate;
+  el('buyCostsInput').value = centsToInputStr(state.buyCostsCents);
+  el('sellCostsInput').value = centsToInputStr(state.sellCostsCents);
+  el('improvementInput').value = centsToInputStr(state.improvementCents);
+  el('hppMortgageInput').value = centsToInputStr(state.mortgageAmortizedCents);
+  el('hppReinvestInput').value = centsToInputStr(state.reinvestedCents);
+  el('hpp12MonthsCheck').checked = Boolean(state.hpp12MonthsMet);
+  el('pre1989Check').checked = Boolean(state.pre1989Exempt);
+  el('otherIncomeInput').value = centsToInputStr(state.otherIncomeCents);
+}
+
+function fmtTemplate(str, vars) {
+  return Object.entries(vars).reduce(
+    (acc, [k, v]) => acc.replaceAll('{' + k + '}', String(v)),
+    str
+  );
+}
+
+function setActiveTab(tabName) {
+  activeTab = tabName;
+  document.body.dataset.tab = tabName;
+  const map = {
+    property: ['tabProperty', 'panelProperty'],
+    regime: ['tabRegime', 'panelRegime'],
+    result: ['tabResult', 'panelResult']
+  };
+  for (const [key, [tabId, panelId]] of Object.entries(map)) {
+    const active = key === tabName;
+    el(tabId).setAttribute('aria-selected', String(active));
+    el(panelId).classList.toggle('is-active', active);
+  }
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateMaisValias(state);
+
+  // Check LAW_META.reviewDue (R130/R196)
+  el('lawOutdatedBanner').hidden = !isLawReviewDue(new Date(), LAW_META);
+
+  // Holding & coefficient pill
+  const holdingPill = el('holdingPill');
+  holdingPill.classList.remove('is-warn', 'is-error');
+  if (!res.holding.chronological) {
+    holdingPill.classList.add('is-error');
+    holdingPill.textContent = t.holdingInvalid;
+  } else {
+    const dur = fmtTemplate(t.holdingYearsMos, { y: res.holding.yearsPart, m: res.holding.monthsPart });
+    const coefTxt = res.coefficient.toFixed(2);
+    const detail = res.holding.over24Months
+      ? fmtTemplate(t.holdingOver24, { coef: coefTxt, portaria: res.portaria })
+      : t.holdingUnder24;
+    if (!res.holding.over24Months) holdingPill.classList.add('is-warn');
+    holdingPill.textContent = `${t.holdingPrefix}: ${dur} · ${detail}`;
+  }
+
+  el('expensesTotalPill').textContent = formatEur(res.totalExpensesCents, code);
+
+  // Regime toggles & conditional boxes
+  const isHpp = state.regime === 'hpp';
+  el('regimeStdBtn').setAttribute('aria-pressed', String(!isHpp));
+  el('regimeHppBtn').setAttribute('aria-pressed', String(isHpp));
+  el('hppBox').hidden = !isHpp;
+  el('hppTargetNote').textContent = fmtTemplate(t.hppTargetNote, {
+    target: formatEur(res.amountToReinvestCents, code)
+  });
+  el('pre1989Box').hidden = !res.isPre1989Date;
+
+  // Status badge
+  const pill = el('statusPill');
+  pill.classList.remove('is-exempt', 'is-warn');
+  if (res.status === 'hppFullExempt' || res.status === 'pre1989Exempt' || res.status === 'capitalLoss' || res.status === 'breakEven') {
+    pill.classList.add('is-exempt');
+  } else if (res.status === 'hppIneligible' || res.status === 'invalidDates' || res.status === 'hppNoReinvest') {
+    pill.classList.add('is-warn');
+  }
+  const statusMap = {
+    taxable50: t.statusTaxable50,
+    hppFullExempt: t.statusHppFullExempt,
+    hppPartialExempt: fmtTemplate(t.statusHppPartialExempt, { pct: res.reinvestRatioPct }),
+    hppNoReinvest: t.statusHppNoReinvest,
+    hppIneligible: t.statusHppIneligible,
+    pre1989Exempt: t.statusPre1989Exempt,
+    capitalLoss: t.statusCapitalLoss,
+    breakEven: t.statusBreakEven,
+    invalidDates: t.statusInvalidDates
+  };
+  pill.textContent = statusMap[res.status] || t.statusTaxable50;
+
+  // Hero & mini bar
+  const taxableTxt = formatEur(res.taxableGainCents, code);
+  const irsTxt = formatEur(res.estimatedIrsCents, code);
+  el('heroTaxableVal').textContent = taxableTxt;
+  el('heroIrsVal').textContent = irsTxt;
+  el('miniTaxableVal').textContent = taxableTxt;
+  el('miniIrsVal').textContent = irsTxt;
+
+  // Ledger rows
+  el('rowSaleVal').textContent = formatEur(state.sellPriceCents, code);
+  el('rowUpdatedBuyLabel').textContent = fmtTemplate(t.rowUpdatedBuy, { coef: res.coefficient.toFixed(2) });
+  el('rowUpdatedBuyVal').textContent = '−' + formatEur(res.updatedBuyCents, code);
+  el('rowExpensesVal').textContent = '−' + formatEur(res.totalExpensesCents, code);
+  el('rowGrossGainVal').textContent = formatEur(res.grossGainCents, code);
+
+  const showExempt = res.exemptGainCents > 0;
+  el('hppExemptRow').hidden = !showExempt;
+  el('rowHppExemptVal').textContent = '−' + formatEur(res.exemptGainCents, code);
+
+  el('rowTaxableVal').textContent = taxableTxt;
+  el('rowEstIrsLabel').textContent = fmtTemplate(t.rowEstIrs, {
+    year: res.irsYear,
+    rate: res.marginalRatePct.toFixed(1)
+  });
+  el('rowEstIrsVal').textContent = irsTxt;
+  el('rowNetKeepVal').textContent = formatEur(res.netProceedsAfterTaxCents, code);
+
+  // Print header meta
+  el('printHeaderMeta').textContent = fmtTemplate(t.printHeaderMeta, {
+    portaria: res.portaria,
+    date: new Date().toISOString().slice(0, 10)
+  });
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:pt-mais-valias:v002:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'pt-mais-valias', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:pt-mais-valias:v002:' + storageKey, choice);
+    else localStorage.removeItem('archive:pt-mais-valias:v002:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+// Wire input fields
+const moneyInputs = [
+  ['buyPriceInput', 'buyPriceCents'],
+  ['sellPriceInput', 'sellPriceCents'],
+  ['buyCostsInput', 'buyCostsCents'],
+  ['sellCostsInput', 'sellCostsCents'],
+  ['improvementInput', 'improvementCents'],
+  ['hppMortgageInput', 'mortgageAmortizedCents'],
+  ['hppReinvestInput', 'reinvestedCents'],
+  ['otherIncomeInput', 'otherIncomeCents']
+];
+
+for (const [id, key] of moneyInputs) {
+  el(id).addEventListener('input', e => {
+    state[key] = eurosToCents(e.target.value);
+    saveState();
+    render();
+  });
+}
+
+el('buyDateInput').addEventListener('change', e => {
+  if (parseIsoDateUtc(e.target.value)) {
+    state.buyDate = e.target.value;
+    saveState();
+    render();
+  }
+});
+
+el('sellDateInput').addEventListener('change', e => {
+  if (parseIsoDateUtc(e.target.value)) {
+    state.sellDate = e.target.value;
+    saveState();
+    render();
+  }
+});
+
+el('regimeStdBtn').onclick = () => {
+  state.regime = 'standard';
+  saveState();
+  render();
+};
+
+el('regimeHppBtn').onclick = () => {
+  state.regime = 'hpp';
+  saveState();
+  render();
+};
+
+el('hpp12MonthsCheck').onchange = e => {
+  state.hpp12MonthsMet = e.target.checked;
+  saveState();
+  render();
+};
+
+el('pre1989Check').onchange = e => {
+  state.pre1989Exempt = e.target.checked;
+  saveState();
+  render();
+};
+
+// Mobile tabs
+el('tabProperty').onclick = () => setActiveTab('property');
+el('tabRegime').onclick = () => setActiveTab('regime');
+el('tabResult').onclick = () => setActiveTab('result');
+
+// Presets + Clear with Undo
+function applyPreset(nextObj, toastKey) {
+  undoSnapshot = { ...state };
+  state = normalizeState(nextObj);
+  fillInputsFromState();
+  saveState();
+  render();
+  showToast(messages[currentLang()][toastKey], { canUndo: true });
+}
+
+el('presetSampleStd').onclick = () => {
+  applyPreset(SAMPLE_STANDARD, 'sampleStdLoaded');
+  if (window.innerWidth < 900) setActiveTab('property');
+};
+el('presetSampleHpp').onclick = () => {
+  applyPreset(SAMPLE_HPP, 'sampleHppLoaded');
+  if (window.innerWidth < 900) setActiveTab('regime');
+};
+el('presetClear').onclick = () => applyPreset(EMPTY_INPUT, 'clearedToast');
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    if (!undoSnapshot) return;
+    state = normalizeState(undoSnapshot);
+    undoSnapshot = null;
+    fillInputsFromState();
+    saveState();
+    render();
+    showToast(messages[currentLang()].restored);
+  };
+}
+
+// Share Summary + privacy #fragment URL (R053)
+el('share').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateMaisValias(state);
+  const url = /^https?:$/.test(location.protocol)
+    ? location.origin + location.pathname + encodeShareHash()
+    : '';
+  const line = `${t.appTitle}: ${formatEur(res.grossGainCents, code)} → 50% ${formatEur(res.taxableGainCents, code)} (${t.miniIrs}: ${formatEur(res.estimatedIrsCents, code)})`;
+  const summary = url ? `${line}\n${url}` : line;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(url ? { title: t.appTitle, text: line, url } : { title: t.appTitle, text: line });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(summary);
+      showToast(t.shareCopied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = summary;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.shareCopied : t.shareFailed);
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+// Print A4
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+// CSV export with UTF-8 BOM & formula-injection guard (R190)
+function escapeCsvCell(val) {
+  let s = String(val ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/[",\n\r]/.test(s)) s = '"' + s.replaceAll('"', '""') + '"';
+  return s;
+}
+
+el('csvBtn').onclick = () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateMaisValias(state);
+  const rows = [
+    ['Item', 'Value'],
+    [t.buyDateLabel, state.buyDate],
+    [t.sellDateLabel, state.sellDate],
+    [t.buyPriceLabel, (state.buyPriceCents / 100).toFixed(2)],
+    ['Portaria', res.portaria],
+    ['Coefficient', res.coefficient.toFixed(2)],
+    [t.rowUpdatedBuy.replace('{coef}', res.coefficient.toFixed(2)), (res.updatedBuyCents / 100).toFixed(2)],
+    [t.rowSalePrice, (state.sellPriceCents / 100).toFixed(2)],
+    [t.rowExpenses, (res.totalExpensesCents / 100).toFixed(2)],
+    [t.rowGrossGain, (res.grossGainCents / 100).toFixed(2)],
+    [t.rowHppExempt, (res.exemptGainCents / 100).toFixed(2)],
+    [t.rowTaxable50, (res.taxableGainCents / 100).toFixed(2)],
+    [t.heroLabelEstIrs, (res.estimatedIrsCents / 100).toFixed(2)],
+    [t.rowNetKeep, (res.netProceedsAfterTaxCents / 100).toFixed(2)]
+  ];
+  const csv = '\uFEFF' + rows.map(r => r.map(escapeCsvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `pt-mais-valias-${state.sellDate}.csv`);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(t.csvExported);
+};
+
+fillInputsFromState();
+setActiveTab('property');
+translate();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'pt-mais-valias-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
